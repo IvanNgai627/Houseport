@@ -172,7 +172,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem("houseport."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("houseport."+k,JSON.stringify(v))}catch(e){}}};
 $("#bg").style.backgroundImage="url("+window.HARBOUR+")";
 const money=n=>"HK$"+Number(n).toLocaleString();
-function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><button class="close" onclick="closeOverlay()" aria-label="關閉">✕</button>${html}</div>`;window.scrollTo(0,0)}
+function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><button class="close" onclick="closeOverlay()" aria-label="關閉">✕</button>${html}</div>`;window.scrollTo(0,0);calcAllMortgages()}
 function closeOverlay(){$("#overlay").innerHTML="";if(curTab==="private")initMap();if(curTab==="projects")initProjMap()}
 
 /* ===== schemes (Space data, 2026-12-27) ===== */
@@ -323,12 +323,12 @@ function renderHome(){
  ${cheapest.map(e=>`<button class="rowitem" onclick="estateDetail('${e.name}')"><span style="flex:1"><h3>${e.name}</h3><p>${e.district} · ${e.mtr}</p></span><b>HK$${e.ppsf.toLocaleString()}/呎</b></button>`).join("")}
  <div class="sec"><h2>精選樓盤</h2></div>
  ${PROJECTS.slice(0,2).map(p=>`<button class="rowitem" onclick="projectDetail('${p.id}')"><span style="flex:1"><h3>${p.name} ${p.en}</h3><p>${p.district} · ${p.price} · ${p.size} · ${p.units}</p></span></button>`).join("")}
- <p class="note">Houseport v2 · 資料截至 2026年12月27日</p>`;
+ <p class="note">Houseport v2.1 · 資料截至 2026年12月27日</p>`;
  clearInterval(renderHome._t);renderHome._t=setInterval(()=>{const el=$("#cd");if(!el||curTab!=="home")return;
   const c=countdownParts();el.innerHTML=c.map((n,i)=>`<div><b>${n}</b><small>${["日","小時","分鐘","秒"][i]}</small></div>`).join("")},1000);
 }
 function updateLog(){overlay(`<div class="sec"><h2>更新日誌</h2>
- <p>2026年12月27日 — Houseport v2 上 GitHub：同 Muse 版一樣 6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型。</p>
+ <p>2026年12月27日 — Houseport v2.1 上 GitHub：同 Muse 版一樣 6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型。</p>
  <p>GitHub 版係靜態網站，冇每日自動更新；Muse 版先有每日官方來源檢查。申請前請核對官方公布。</p>
  ${SCHEMES.map(s=>`<p><a href="${s.url}" target="_blank" rel="noopener">${s.name} — ${s.sourceLabel}</a></p>`).join("")}</div>`)}
 
@@ -353,6 +353,7 @@ function schemeDetail(id){const s=SCHEMES.find(x=>x.id===id),v=verdict(s);
  <button class="btn ghost" onclick="toggleWatch('${s.id}');schemeDetail('${s.id}')">${watch[s.id]?"取消關注":"關注呢個計劃"}</button>
  <div class="sec"><h2 style="font-size:19px">文件清單</h2><p>剔咗會自動儲存喺呢部裝置。</p></div>
  ${s.docs.map((d,i)=>{const k=s.id+":"+i;return `<label class="check"><input type="checkbox" ${checklist[k]?"checked":""} onchange="setCheck('${k}',this.checked)"> ${d}</label>`}).join("")}
+ ${["hkhs","hos","wsm","starter","psps"].includes(s.id)?mortgageSection(s.id==="hkhs"?3774000:3000000,s.id==="hkhs"?"hkhs":"hos"):""}
  <p class="note">上限同日期為 2026-12-27 快照，以官方審核同公布為準。</p></article>`)}
 function setCheck(k,on){checklist[k]=on;store.set("checklist",checklist);if(curTab==="me")renderMe()}
 
@@ -391,6 +392,7 @@ function projectDetail(id){const p=PROJECTS.find(x=>x.id===id);
  ${p.units2.map((u,i)=>`<div class="sec"><b>${u[0]} · ${u[1]}呎</b></div>
    ${planSVG({name:p.name+u[0],rooms:u[2],sqft:u[1],balcony:true},false)}
    <button class="btn ghost" onclick="moveIntoProject('${p.name}','${u[0]}')">俾小夥伴入住呢個單位</button>`).join("")}
+ ${mortgageSection(Math.round(parseFloat(p.price)*10000),p.scheme==="房協"?"hkhs":"hos")}
  ${p.id==="hemma-sky"?`<div class="sec"><h2 style="font-size:19px">家具尺寸（房協官方表，節錄）</h2>
  <p>客／飯廳：餐桌 915×410mm、沙發 1350×660mm、電視櫃 1615×340mm<br>睡房：床 2000×1500mm、衣櫃 1210×555mm、梳妝枱 1000×600mm<br>（以房協官方家具布局圖尺寸表為準）</p></div>`:""}
  <p class="note"><a href="${p.url}" target="_blank" rel="noopener">售樓說明書／官方資料</a> · 資料截至 2026-12-27</p></article>`);
@@ -398,6 +400,78 @@ function projectDetail(id){const p=PROJECTS.find(x=>x.id===id);
 function moveIntoProject(proj,unit){
  const f=FLATS.find(x=>x.name.startsWith(proj))||FLATS[0];
  play.house=f.id;store.set("house",f.id);go("play");setTimeout(()=>say("搬入"+proj+" "+unit+" 啦！"),400)}
+
+/* ===== 按揭資訊：銀行借幾多／壓力測試／還幾多年 ===== */
+function pmt(loan,ratePct,years){const r=ratePct/100/12,n=years*12;
+ if(loan<=0)return 0;if(r===0)return loan/n;
+ return loan*r/(1-Math.pow(1+r,-n))}
+function maxLoanByIncome(income,ratePct,years){const r=ratePct/100/12,n=years*12,pay=income*0.5;
+ if(income<=0)return 0;if(r===0)return pay*n;
+ return pay*(1-Math.pow(1+r,-n))/r}
+let mortSeq=0;
+function mortgageSection(price,kind){
+ const id="mort"+(++mortSeq);
+ const income=(profile&&profile.monthlyIncome)?+profile.monthlyIncome:"";
+ const ltvOpts=kind==="hos"?[[95,"九成半（綠表，房委會擔保）"],[90,"九成（白表，房委會擔保）"],[70,"七成"]]
+  :kind==="hkhs"?[[90,"九成（房協資助出售，銀行審批）"],[80,"八成"],[70,"七成（銀行基本）"]]
+  :[[70,"七成（銀行基本）"],[80,"八成（經按保）"],[90,"九成（經按保，首置自住）"]];
+ const note=kind==="hos"?"居屋有房委會按揭擔保：綠表最高九成半、白表最高九成，還款期最長 30 年，唔使買按保（擔保期同樓齡會影響，實際以房委會同銀行為準）。"
+  :kind==="hkhs"?"房協資助出售房屋冇政府按揭擔保，銀行審批接近私樓；最高可申請九成、還款期最長 30 年，實際成數由銀行按入息同估價批（以房協同銀行為準）。"
+  :"私樓銀行基本按揭成數上限劃一七成；想借八至九成要經香港按證保險（按保），只限自住、要俾保費，九成一般要首置兼固定受薪，樓價亦有上限（1,000萬或以下先做到足九成）。";
+ return `<div class="sec"><h2 style="font-size:19px">按揭資訊：銀行可以借幾多？</h2>
+ <p>${note}</p>
+ <p>金管局規則：按揭成數上限 70%（2024年10月16日起劃一）、供款與入息比率（DSR）上限 50%——即每月供款唔可以超過月入一半。最長還款期一般 30 年，銀行亦會睇「75 減年齡」同樓齡。</p></div>
+ <form class="profile" id="${id}" oninput="calcMortgage('${id}')">
+  <label>樓價（HK$）</label><input name="price" type="number" inputmode="numeric" value="${price}">
+  <label>每月入息（HK$）${income?"（已用你個人檔案嘅入息，可以改）":""}</label><input name="income" type="number" inputmode="numeric" value="${income}" placeholder="例如 30000">
+  <label>按揭成數</label><select name="ltv">${ltvOpts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select>
+  <label>年利率（%）— 假設，實際以銀行報價為準</label><input name="rate" type="number" step="0.05" inputmode="decimal" value="3.5">
+  <label>還款年期</label><select name="years">${[15,20,25,30].map(y=>`<option value="${y}" ${y===30?"selected":""}>${y} 年</option>`).join("")}</select>
+ </form>
+ <div id="${id}-out" style="padding:4px 18px"></div>
+`;
+}
+function calcMortgage(id){
+ const form=document.getElementById(id),out=document.getElementById(id+"-out");
+ if(!form||!out)return;
+ const f=new FormData(form);
+ const price=+f.get("price")||0,income=+f.get("income")||0,ltv=+f.get("ltv")||70,
+       rate=+f.get("rate")||0,years=+f.get("years")||30;
+ const byLtv=price*ltv/100;
+ const byIncome=maxLoanByIncome(income,rate,years);
+ const loan=income?Math.min(byLtv,byIncome):byLtv;
+ const down=price-loan;
+ const monthly=pmt(loan,rate,years);
+ const total=monthly*years*12,interest=total-loan;
+ const needIncome=monthly/0.5;
+ const stressMonthly=pmt(loan,rate+2,years);
+ const stressOk=income?stressMonthly<=income*0.5:null;
+ const tenorRows=[15,20,25,30].map(y=>{const m=pmt(loan,rate,y);
+  return `<tr${y===years?' style="font-weight:700"':""}><td>${y} 年</td><td>${money(Math.round(m))}</td><td>${money(Math.round(m*y*12-loan))}</td><td>${money(Math.round(m/0.5))}</td></tr>`}).join("");
+ out.innerHTML=`
+ <div class="kv">
+  <div><small>按成數上限最多借</small>${money(Math.round(byLtv))}（${ltv}%）</div>
+  <div><small>按入息（DSR 50%）最多借</small>${income?money(Math.round(byIncome)):"填入息先計到"}</div>
+  <div><small>銀行最多借（兩者較低）</small><b>${money(Math.round(loan))}</b></div>
+  <div><small>首期要預備</small><b>${money(Math.round(down))}</b>（未計印花稅同雜費）</div>
+  <div><small>每月供款（${years}年，${rate}%）</small><b>${money(Math.round(monthly))}</b></div>
+  <div><small>需要月入（供款≤入息一半）</small>${money(Math.round(needIncome))}</div>
+  <div><small>總利息</small>${money(Math.round(interest))}</div>
+  <div><small>總共還</small>${money(Math.round(total))}</div>
+ </div>
+ ${income&&byIncome<byLtv?`<p class="note">⚠️ 你嘅入息借唔足 ${ltv}%：入息上限借到 ${money(Math.round(byIncome))}，首期要補多啲，或者揀平啲嘅樓／拉長還款期。</p>`:""}
+ <div class="sec" style="padding-left:0;padding-right:0"><h2 style="font-size:17px">還幾多年好？</h2></div>
+ <table class="cmp" style="margin:6px 0;width:100%"><tr><th>年期</th><th>每月供款</th><th>總利息</th><th>需要月入</th></tr>${tenorRows}</table>
+ <p style="font-size:14.5px;line-height:1.65"><b>壓力測試：</b>金管局強制嘅「利率升 2% 壓力測試」已經喺 2024年2月28日暫停，而家銀行唔會用佢嚟批核。但自己都要試下：如果利率升到 ${(rate+2).toFixed(2)}%，每月供款會變成 <b>${money(Math.round(stressMonthly))}</b>${income?(stressOk?"，仍然喺你月入一半之內 ✅":"，超過你月入一半 ⚠️，加息時會好辛苦"):"（填入息可以睇下超唔超你月入一半）"}。</p>
+ <p class="note">來源：<a href="https://www.hkma.gov.hk/chi/smart-consumers/mortgages/" target="_blank" rel="noopener">金管局按揭資訊</a> ·
+ <a href="https://www.hkmc.com.hk/chi/our_business/mortgage_insurance_programme.html" target="_blank" rel="noopener">香港按證保險（按保）</a> ·
+ <a href="https://www.housingauthority.gov.hk/tc/home-ownership/index.html" target="_blank" rel="noopener">房委會</a> ·
+ <a href="https://www.hkhs.com/tc" target="_blank" rel="noopener">房協</a><br>
+ 以上係估算，唔係批核承諾；實際貸款額、利率同年期由銀行按估價、入息證明、信貸紀錄同當時政策決定。</p>`;
+}
+
+function calcAllMortgages(){$$("form[id^=mort]").forEach(f=>calcMortgage(f.id))}
+
 /* ===== private tab (28) ===== */
 let pFilter={region:"全部",status:"全部",year:"全部",band:"全部",q:"",mode:"map"},cmpA=null,cmpB=null,map=null;
 function privateList(){return PRIVATE.filter(e=>
@@ -453,6 +527,7 @@ function estateDetail(name){const e=PRIVATE.find(x=>x.name===name);
  <div class="sec"><h2 style="font-size:19px">買 500 呎大約幾錢</h2>
  <p>樓價約 ${money(est)} · 印花稅估算約 ${money(duty)}（以稅務局稅階為準）· 按揭九成、30年、利率 3.5% 估算月供約 ${money(Math.round(est*0.9*0.00449))}</p></div>`:
  `<p class="note">呢個新盤未有公開呎價，Houseport 唔會估價；請留意發展商價單。</p>`}
+ ${mortgageSection(e.ppsf?e.ppsf*500:4000000,"private")}
  <div class="sec"><h2 style="font-size:19px">單位平面圖（示意圖）</h2></div>
  ${planSVG({name:e.name,rooms:2,sqft:500,balcony:true},false)}
  <button class="btn" onclick="addCmp('${e.name}')">加入比較</button>
@@ -512,6 +587,8 @@ function renderMe(){
  <div class="progress"><i style="width:${totalDocs?doneDocs/totalDocs*100:0}%"></i></div>
  ${SCHEMES.map(s=>`<div class="sec"><b>${s.name}</b></div>${s.docs.map((d,i)=>{const k=s.id+":"+i;
    return `<label class="check"><input type="checkbox" ${checklist[k]?"checked":""} onchange="setCheck('${k}',this.checked)"> ${d}</label>`}).join("")}`).join("")}
+ <div class="sec"><h2>按揭預算</h2><p>用你個人檔案嘅入息計下銀行借到幾多（可以改數字試）。</p></div>
+ ${mortgageSection(4000000,"private")}
  <div class="sec"><h2>資料更新</h2><p>資料截至 2026年12月27日（靜態快照，唔會自動更新）。</p>
  <button class="btn ghost" style="margin:8px 0" onclick="updateLog()">睇更新日誌</button></div>`;
  const form=$("#pform");
@@ -529,6 +606,7 @@ function renderMe(){
   const n=SCHEMES.filter(s=>["yes","applied"].includes(verdict(s).k)).length;profile=old;
   let el=$("#livePreview");if(!el){el=document.createElement("p");el.id="livePreview";el.className="note";form.appendChild(el)}
   el.textContent="即時預覽：跟而家填嘅資料，你有 "+n+" 個計劃申請得。儲存後先生效。"};
+ calcAllMortgages();
 }
 /* ===== furnished plan SVG (official 翱然 style; 示意圖) ===== */
 function planSVG(house,mini){
