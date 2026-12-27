@@ -75,3 +75,8 @@ Saved sizes: 900×530 (H/F/B), 900×531 (G), JPEG q75, ~30–51 KB each.
 Credit: © Hong Kong Housing Society — 翱然 HEMMA SKY official website (hemmasky.hkhs.com).
 Furniture layout shown is the vendor's 家具布局圖 (furniture arrangement reference);
 refer to the sales brochure for authoritative details.
+
+
+## HouseportHK icon (v3.1)
+
+App icon: realistic aerial Victoria Harbour artwork chosen by Ivan (option C), light blue sky/water. Shipped connector-safe as text: `icon.svg` (512, embedded JPEG), `apple-touch-icon.svg` (180, embedded JPEG), and 192/512 WebP data-URI icons in `manifest.webmanifest`. Manifest `short_name` and iOS home-screen title: HouseportHK; in-app branding stays Houseport.
