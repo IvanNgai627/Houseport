@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Houseport — 香港房屋，一個 App 睇晒</title>
+<meta name="description" content="資助房屋計劃、私樓屋苑資訊，同埋玩到當買左：小夥伴入住你心儀嘅單位。">
+<meta name="theme-color" content="#1d5c57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Houseport">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#17201e;--muted:#5d6d69;--green:#1d5c57;--green2:#2e7d74;--red:#b3402e;--paper:rgba(252,251,247,.88);--line:rgba(23,32,30,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center 30%}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(240,247,250,.25),rgba(252,251,247,.88) 46%,rgba(252,251,247,.96));backdrop-filter:saturate(1.05)}
+#ink{position:fixed;inset:auto 0 0 0;height:34vh;z-index:-1;pointer-events:none;opacity:.16;background:radial-gradient(60% 90% at 15% 110%,#28443f 0,transparent 60%),radial-gradient(55% 85% at 85% 115%,#28443f 0,transparent 60%),radial-gradient(40% 70% at 55% 120%,#3c5a52 0,transparent 60%);filter:blur(6px)}
+header{position:sticky;top:0;z-index:20;padding:14px 18px 8px;background:linear-gradient(180deg,rgba(252,251,247,.94),rgba(252,251,247,.75) 80%,transparent)}
+.logo{font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;letter-spacing:.5px}
+.logo span{color:var(--green)}
+.tagline{color:var(--muted);font-size:13px;margin-top:2px}
+main{max-width:680px;margin:0 auto;padding:6px 0 110px}
+.view{display:none}.view.on{display:block}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:12px 18px 6px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;text-align:center;width:68px;cursor:pointer;background:none;border:0;font:inherit;color:inherit;padding:0}
+.ring{width:62px;height:62px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--green),#7fb5a8,#d9c27a,var(--green));margin:0 auto}
+.ring i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#eef4f1;font-style:normal;font-family:"Noto Serif TC",serif;font-weight:900;color:var(--green);font-size:20px;border:2px solid #fff}
+.story small{display:block;margin-top:5px;font-size:12px;color:var(--ink)}
+.post{padding:18px 0 8px;border-bottom:1px solid var(--line)}
+.post .ph{display:flex;align-items:center;gap:10px;padding:0 18px 10px}
+.avatar-dot{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900}
+.post .ph b{font-size:15px}.post .ph small{display:block;color:var(--muted);font-size:12px}
+.post img.hero{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.post .body{padding:12px 18px 4px;font-size:15px;line-height:1.65}
+.post .body h2{font-family:"Noto Serif TC",serif;font-size:22px;margin:0 0 6px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#e3efe9;color:var(--green)}
+.badge.hot{background:#f7e3dc;color:var(--red)}
+.badge.grey{background:#eceeec;color:var(--muted)}
+.btn{display:inline-block;margin:10px 18px 14px;padding:11px 20px;border-radius:99px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;border:0;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.sec{padding:20px 18px 4px}
+.sec h2{font-family:"Noto Serif TC",serif;font-size:24px;margin:0 0 4px}
+.sec p{color:var(--muted);font-size:14px;line-height:1.6;margin:4px 0}
+.rowitem{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;width:100%;text-align:left;font:inherit;color:inherit}
+.rowitem h3{margin:0 0 4px;font-size:17px;font-family:"Noto Serif TC",serif}
+.rowitem p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.verdict{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.verdict.yes{background:#e3efe9;color:var(--green)}
+.verdict.no{background:#f7e3dc;color:var(--red)}
+.verdict.maybe{background:#f3ecd8;color:#8a6d1f}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.7);font:inherit;font-size:13.5px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#map{height:340px;margin:6px 0 4px;z-index:1}
+.estate-photo{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:6px 18px}
+.kv div{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv small{display:block;color:var(--muted);font-size:12px}
+table.cmp{width:calc(100% - 36px);margin:10px 18px;border-collapse:collapse;font-size:14px}
+table.cmp td,table.cmp th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font-family:"Noto Serif TC",serif}
+.timeline{padding:6px 18px}
+.timeline .yr{font-family:"Noto Serif TC",serif;font-weight:900;font-size:19px;color:var(--green);margin:16px 0 4px}
+.timeline .ev{padding:7px 0 7px 16px;border-left:2px solid var(--line);font-size:14.5px}
+.timeline .ev small{color:var(--muted)}
+form.profile{padding:8px 18px}
+form.profile label{display:block;font-size:13.5px;color:var(--muted);margin:14px 0 5px}
+form.profile input,form.profile select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.85);font:inherit;font-size:16px}
+.note{padding:14px 18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(252,251,247,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;font:inherit;padding:9px 0 7px;cursor:pointer;color:var(--muted);font-size:11.5px}
+nav.tabs button svg{display:block;margin:0 auto 3px}
+nav.tabs button.on{color:var(--ink);font-weight:700}
+/* 玩到當買左 */
+#playWrap{padding:4px 0 0}
+.house-row{display:flex;gap:10px;overflow-x:auto;padding:8px 18px 4px;scrollbar-width:none}
+.house-row::-webkit-scrollbar{display:none}
+.house-thumb{flex:0 0 auto;width:104px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;text-align:center}
+.house-thumb .thumb{height:76px;border-radius:14px;overflow:hidden;border:2.5px solid transparent;background:#e9e2d4}
+.house-thumb.on .thumb{border-color:var(--green)}
+.house-thumb svg{width:100%;height:100%;display:block}
+.house-thumb small{display:block;margin-top:4px;font-size:11.5px;line-height:1.35}
+#scene{position:relative;margin:10px 14px 0;border-radius:20px;overflow:hidden;box-shadow:0 10px 34px rgba(23,32,30,.16);background:#f4efe4}
+#scene svg.plan{width:100%;display:block}
+.pet{position:absolute;width:34px;height:34px;margin:-30px 0 0 -17px;image-rendering:pixelated;pointer-events:none;transition:none;z-index:5}
+.pet img{width:100%;height:100%;image-rendering:pixelated}
+.plumbob{position:absolute;width:11px;height:16px;margin:-52px 0 0 -5.5px;background:linear-gradient(180deg,#8fe388,#2e9e4f);clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);z-index:6;animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.thought{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px;padding:5px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:7;pointer-events:none;white-space:nowrap}
+.thought::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;background:#fff;border-radius:50%;transform:translateX(-50%)}
+.hotspot{position:absolute;border:0;background:transparent;cursor:pointer;z-index:4;border-radius:12px}
+.hotspot:active{background:rgba(46,125,116,.18)}
+.needs{padding:14px 20px 2px}
+.need{display:flex;align-items:center;gap:10px;font-size:13px;margin:7px 0}
+.need span{width:38px;color:var(--muted)}
+.need .bar{flex:1;height:8px;border-radius:99px;background:rgba(23,32,30,.1);overflow:hidden}
+.need .bar i{display:block;height:100%;border-radius:99px;background:var(--green2);transition:width .8s}
+.need.low .bar i{background:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 2px}
+.actions button{padding:9px 15px;border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.8);font:inherit;font-size:13.5px;cursor:pointer}
+.actions button.big{background:var(--ink);color:#fff;border-color:var(--ink)}
+#queueLine{padding:8px 20px 0;font-size:13px;color:var(--muted);min-height:20px}
+.species{display:flex;gap:14px;padding:10px 18px}
+.species button{background:none;border:0;font:inherit;cursor:pointer;text-align:center;color:inherit}
+.species .face{width:58px;height:58px;border-radius:50%;background:#eef4f1;display:flex;align-items:center;justify-content:center;margin:0 auto;border:2.5px solid transparent}
+.species button.on .face{border-color:var(--green)}
+.species img{width:40px;height:40px;image-rendering:pixelated}
+.species small{display:block;margin-top:4px;font-size:12px}
+dialog{border:0;border-radius:20px;padding:22px;max-width:min(92vw,420px);font:inherit}
+dialog::backdrop{background:rgba(23,32,30,.4)}
+dialog h3{font-family:"Noto Serif TC",serif;margin:0 0 8px}
+dialog p{font-size:14px;line-height:1.65;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="ink"></div>
+<header>
+  <div class="logo">House<span>port</span></div>
+  <div class="tagline">香港房屋，一個 App 睇晒 · 資料截至 2026-12-27</div>
+</header>
+<main>
+  <section class="view on" id="view-home"></section>
+  <section class="view" id="view-schemes"></section>
+  <section class="view" id="view-private"></section>
+  <section class="view" id="view-play"></section>
+  <section class="view" id="view-me"></section>
+</main>
+<nav class="tabs" id="tabs"></nav>
+<dialog id="dlg"><h3 id="dlgTitle"></h3><p id="dlgBody"></p><button class="btn" style="margin:8px 0 0" onclick="document.getElementById('dlg').close()">知道</button></dialog>
+<script src="assets.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("houseport."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("houseport."+k,JSON.stringify(v))}catch(e){}}};
+$("#bg").style.backgroundImage="url("+window.HARBOUR+")";
+function dlg(t,b){$("#dlgTitle").textContent=t;$("#dlgBody").innerHTML=b;$("#dlg").showModal()}
+
+/* ---------- data (snapshot 2026-12-27) ---------- */
+const SCHEMES=[
+{id:"hs",name:"房協資助出售房屋",org:"香港房屋協會",status:"申請中",hot:true,deadline:"「翱然／灝然」2027年1月7日晚上7時截止",desc:"房協新一期資助出售項目：啟德「翱然」同粉嶺「灝然」，折扣價出售，抽籤揀樓。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.hkhs.com/tc",urlLabel:"房協官方網站"},
+{id:"prh",name:"公屋",org:"香港房屋委員會",status:"長期接受申請",desc:"公共租住房屋，非長者一人申請者行配額及計分制，輪候時間長，宜早申請霸位。",income1:12800,income2:19800,asset1:289000,asset2:391000,url:"https://www.housingauthority.gov.hk/tc/flat-application/application-guide/index.html",urlLabel:"房委會申請須知"},
+{id:"efas",name:"特快公屋",org:"香港房屋委員會",status:"留意公布",desc:"特快公屋編配計劃：接受較不受歡迎單位，換取快啲上樓，每年推出一次左右。",income1:12800,income2:19800,asset1:289000,asset2:391000,url:"https://www.housingauthority.gov.hk/tc/flat-application/index.html",urlLabel:"房委會申請專頁"},
+{id:"hos",name:"居屋",org:"香港房屋委員會",status:"留意公布",desc:"居者有其屋：折扣價買新居屋，綠表／白表抽籤。下一期公布時 Houseport 會更新。",income1:30000,income2:60000,asset1:615000,asset2:1230000,url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html",urlLabel:"房委會居屋專頁"},
+{id:"wsm",name:"白居二",org:"香港房屋委員會",status:"留意公布",desc:"白表居屋第二市場計劃：白表人士免補地價買二手居屋／綠置居，每年配額抽籤。",income1:30000,income2:60000,asset1:615000,asset2:1230000,url:"https://www.housingauthority.gov.hk/tc/home-ownership/white-form-secondary-market/index.html",urlLabel:"白居二專頁"},
+{id:"starter",name:"首置",org:"市區重建局／政府",status:"留意公布",desc:"首置上車盤：折扣價賣俾首次置業人士，過往有煥然懿居等項目，留意重推消息。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.ura.org.hk/tc",urlLabel:"市建局官方網站"},
+{id:"lokkin",name:"樂建居",org:"香港房屋協會",status:"留意公布",desc:"房協「樂建居」資助出售房屋，俾夾心階層多一個上車選擇，留意新一期公布。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.hkhs.com/tc",urlLabel:"房協官方網站"}];
+const ESTATES=[
+{name:"海瑅灣",district:"將軍澳",region:"新界",status:"預售中",done:"2027",dev:"信和置業等",units:"約 2,000 伙",size:"開放式至三房",price:"未公佈",lat:22.305,lng:114.263,mtr:"康城站"},
+{name:"SIERRA SEA",district:"西沙",region:"新界",status:"預售中",done:"2027",dev:"新鴻基地產",units:"約 9,700 伙（全期）",size:"一房至四房",price:"未公佈",lat:22.427,lng:114.235,mtr:"烏溪沙站（接駁）"},
+{name:"花語海",district:"屯門",region:"新界",status:"預售中",done:"2026",dev:"華懋集團",units:"約 1,200 伙",size:"開放式至三房",price:"未公佈",lat:22.378,lng:113.973,mtr:"屯門站"},
+{name:"擎海",district:"屯門",region:"新界",status:"興建中",done:"2027",dev:"新鴻基地產",units:"約 800 伙",size:"一房至三房",price:"未公佈",lat:22.392,lng:113.975,mtr:"屯門站"},
+{name:"DEEP WATER SOUTH",district:"黃竹坑",region:"港島",status:"預售中",done:"2027",dev:"會德豐地產等",units:"約 600 伙",size:"兩房至四房",price:"未公佈",lat:22.247,lng:114.168,mtr:"黃竹坑站"},
+{name:"One Centric",district:"半山",region:"港島",status:"興建中",done:"2028",dev:"未公佈",units:"未公佈",size:"未公佈",price:"未公佈",lat:22.281,lng:114.152,mtr:"西營盤站"},
+{name:"PARK SILICON",district:"元朗",region:"新界",status:"興建中",done:"2028",dev:"未公佈",units:"未公佈",size:"未公佈",price:"未公佈",lat:22.456,lng:114.025,mtr:"元朗站"},
+{name:"啟德海灣",district:"啟德",region:"九龍",status:"已落成入伙",done:"2025",dev:"嘉華國際等",units:"約 2,100 伙",size:"開放式至三房",price:"二手參考價以市場為準",lat:22.322,lng:114.205,mtr:"啟德站"},
+{name:"柏傲莊",district:"大圍",region:"新界",status:"已落成入伙",done:"2024",dev:"新世界發展",units:"約 3,000 伙",size:"一房至四房",price:"二手參考價以市場為準",lat:22.373,lng:114.179,mtr:"大圍站"},
+{name:"日出康城",district:"將軍澳",region:"新界",status:"已落成入伙",done:"分期落成",dev:"港鐵／發展商",units:"約 25,000 伙（全期）",size:"開放式至四房",price:"二手參考價以市場為準",lat:22.295,lng:114.270,mtr:"康城站"},
+{name:"太古城",district:"鰂魚涌",region:"港島",status:"已落成入伙",done:"1970–80年代",dev:"太古地產",units:"約 12,600 伙",size:"兩房至四房",price:"二手參考價以市場為準",lat:22.285,lng:114.218,mtr:"太古站"},
+{name:"美孚新邨",district:"荔枝角",region:"九龍",status:"已落成入伙",done:"1960–70年代",dev:"新世界發展等",units:"約 13,500 伙",size:"一房至三房",price:"二手參考價以市場為準",lat:22.337,lng:114.137,mtr:"美孚站"}];
+const HOUSES=[
+{id:"hemma-h",name:"翱然 H單位",sub:"啟德 · 一房 333呎",rooms:1,sqft:333,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
+{id:"hemma-2",name:"翱然 兩房",sub:"啟德 · 兩房約 450呎",rooms:2,sqft:450,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
+{id:"hemma-3",name:"翱然 三房",sub:"啟德 · 三房約 600呎",rooms:3,sqft:600,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
+{id:"studio",name:"開放式小窩",sub:"市區 · 開放式 220呎",rooms:0,sqft:220,balcony:false},
+{id:"hos-1",name:"居屋一房",sub:"新界 · 一房 380呎",rooms:1,sqft:380,balcony:true},
+{id:"hos-2",name:"居屋兩房",sub:"九龍 · 兩房 480呎",rooms:2,sqft:480,balcony:true},
+{id:"priv-2",name:"私樓兩房",sub:"將軍澳 · 兩房 520呎",rooms:2,sqft:520,balcony:true},
+{id:"priv-3",name:"私樓三房",sub:"大圍 · 三房 720呎",rooms:3,sqft:720,balcony:true},
+{id:"priv-1",name:"私樓一房",sub:"黃竹坑 · 一房 360呎",rooms:1,sqft:360,balcony:false},
+{id:"big-3",name:"海景三房",sub:"港島 · 三房 900呎",rooms:3,sqft:900,balcony:true}];
+
+/* ---------- profile & verdicts ---------- */
+let profile=store.get("profile",{income:"",assets:"",size:1,age:"",years:7,own:false,prh:false,district:"新界"});
+function verdict(s){
+  const inc=+profile.income, ast=+profile.assets;
+  if(!inc&&!ast) return {k:"maybe",t:"?",why:"填咗「我的」入面嘅入息同資產，先知你符唔符合"};
+  const iLim=profile.size>1?s.income2:s.income1, aLim=profile.size>1?s.asset2:s.asset1;
+  if(profile.own && s.id!=="prh") return {k:"no",t:"✗",why:"你已經有物業，資助出售計劃一般唔合資格"};
+  if(inc>iLim) return {k:"no",t:"✗",why:"入息高過參考上限 HK$"+iLim.toLocaleString()};
+  if(ast>aLim) return {k:"no",t:"✗",why:"資產高過參考上限 HK$"+aLim.toLocaleString()};
+  return {k:"yes",t:"✓",why:"入息同資產都喺參考上限之內，可以申請（以官方審核為準）"};
+}
+
+/* ---------- tabs ---------- */
+const TABS=[["home","首頁","M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
+["schemes","資助計劃","M5 3h14v18l-7-4-7 4z"],
+["private","私樓","M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h4v12M2 21h20"],
+["play","玩到當買左","M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.4 12 21 12 21z"],
+["me","我的","M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"]];
+let curTab="home";
+function renderTabs(){
+  $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${curTab===t[0]?'on':''}"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join("");
+  $$("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+}
+function go(tab){
+  curTab=tab;
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+tab));
+  renderTabs(); window.scrollTo(0,0);
+  if(tab==="private") initMap();
+  if(tab==="play") startPlay(); else stopPlay();
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const stories=[["房協","schemes"],["居屋","schemes"],["私樓地圖","private"],["玩到當買左","play"],["我的資格","me"]];
+  $("#view-home").innerHTML=`
+  <div class="stories">${stories.map(s=>`<button class="story" onclick="go('${s[1]}')"><span class="ring"><i>${s[0][0]}</i></span><small>${s[0]}</small></button>`).join("")}</div>
+  <article class="post">
+    <div class="ph"><span class="avatar-dot">房</span><div><b>房協「翱然／灝然」</b><small>資助出售房屋 · 申請中</small></div></div>
+    <img class="hero" src="${window.HARBOUR}" alt="維多利亞港航拍">
+    <div class="body"><span class="badge hot">2027年1月7日晚上7時截止</span>
+    <h2>啟德翱然、粉嶺灝然，抽籤申請進行中</h2>
+    <p>唔知自己符唔符合資格？填一次個人檔案，七個資助計劃即刻俾你 ✓／✗。</p></div>
+    <button class="btn" onclick="go('schemes')">睇資助計劃</button>
+    <button class="btn ghost" onclick="go('play')">入去玩到當買左</button>
+  </article>
+  <article class="post">
+    <div class="ph"><span class="avatar-dot">私</span><div><b>私樓發現地圖</b><small>大型屋苑 · 興建中／預售中／已落成</small></div></div>
+    <div class="body"><h2>買呢間，定等新嗰間？</h2>
+    <p>香港起緊咩樓、邊度有新屋苑、幾時落成 — 一張地圖睇晒，唔使經 agent。</p></div>
+    <button class="btn" onclick="go('private')">打開地圖</button>
+  </article>
+  <article class="post">
+    <div class="ph"><span class="avatar-dot">玩</span><div><b>玩到當買左</b><small>小夥伴入住示範單位</small></div></div>
+    <div class="body"><h2>香港樓太貴？玩住先。</h2>
+    <p>揀間屋，俾你隻小貓／倉鼠／小雞入去住：煮飯、瞓覺、沖涼、露台 BBQ，佢自己話事。</p></div>
+    <button class="btn" onclick="go('play')">開始玩</button>
+  </article>
+  <p class="note">Houseport 資料係 2026-12-27 嘅快照，唔會自動更新；申請前請以房委會／房協／政府官方公布為準。背景相片：維多利亞港（Wikimedia Commons）。</p>`;
+}
+
+/* ---------- schemes ---------- */
+function renderSchemes(){
+  $("#view-schemes").innerHTML=`
+  <div class="sec"><h2>資助計劃</h2><p>七個計劃，一眼睇晒你邊啲申請得。✓ 可以申請 · ✗ 未符合 · ? 須再核對（上限為參考數字，以官方為準）。</p></div>
+  ${SCHEMES.map(s=>{const v=verdict(s);return `
+  <button class="rowitem" onclick="schemeDetail('${s.id}')">
+    <span class="verdict ${v.k}">${v.t}</span>
+    <span><h3>${s.name} <span class="badge ${s.hot?'hot':''}">${s.status}</span></h3>
+    <p>${s.desc}</p><p style="margin-top:4px">${v.why}</p></span>
+  </button>`}).join("")}
+  <p class="note">入息／資產上限為 2026-12-27 快照參考值，唔同家庭人數上限唔同；正式申請以官方審核為準。</p>`;
+}
+function schemeDetail(id){
+  const s=SCHEMES.find(x=>x.id===id), v=verdict(s);
+  dlg(s.name,`<span class="badge ${s.hot?'hot':''}">${s.status}</span><br><br>${s.desc}
+  ${s.deadline?`<br><br><b>${s.deadline}</b>`:""}
+  <br><br>參考上限：一人入息 HK$${s.income1.toLocaleString()}／資產 HK$${s.asset1.toLocaleString()}；二人或以上入息 HK$${s.income2.toLocaleString()}／資產 HK$${s.asset2.toLocaleString()}。
+  <br><br>${v.t} ${v.why}
+  <br><br><a href="${s.url}" target="_blank" rel="noopener">${s.urlLabel}（官方連結）</a>`);
+}
+
+/* ---------- private estates ---------- */
+let pFilter={region:"全部",status:"全部"}, cmpA=null, cmpB=null, map=null, markers=[];
+function renderPrivate(){
+  const regions=["全部","港島","九龍","新界"], statuses=["全部","預售中","興建中","已落成入伙"];
+  const list=ESTATES.filter(e=>(pFilter.region==="全部"||e.region===pFilter.region)&&(pFilter.status==="全部"||e.status===pFilter.status));
+  $("#view-private").innerHTML=`
+  <div class="sec"><h2>私樓</h2><p>大型屋苑資訊發現，唔係買賣平台：冇放盤、冇 agent。知多啲，先決定買唔買、等唔等。</p></div>
+  <div class="chips">${regions.map(r=>`<button class="chip ${pFilter.region===r?'on':''}" onclick="pFilter.region='${r}';renderPrivate();initMap()">${r}</button>`).join("")}
+  ${statuses.map(r=>`<button class="chip ${pFilter.status===r?'on':''}" onclick="pFilter.status='${r}';renderPrivate();initMap()">${r}</button>`).join("")}</div>
+  <div id="map"></div>
+  ${list.map(e=>`<button class="rowitem" onclick="estateDetail('${e.name}')">
+    <span style="flex:1"><h3>${e.name} <span class="badge">${e.status}</span></h3>
+    <p>${e.district} · ${e.mtr} · 落成 ${e.done} · ${e.size}</p></span></button>`).join("")}
+  <div class="sec"><h2>落成時間線</h2><p>諗緊買唔買嗰陣，睇下嚟緊有咩新盤。</p></div>
+  <div class="timeline">${["2026","2027","2028"].map(y=>`<div class="yr">${y}</div>`+
+    ESTATES.filter(e=>e.done===y).map(e=>`<div class="ev"><b>${e.name}</b> <small>${e.district} · ${e.status}</small></div>`).join("")).join("")}</div>
+  <div class="sec"><h2>比較兩個屋苑</h2><p>喺上面撳屋苑可以加入比較。</p></div>
+  <div id="cmpBox">${cmpTable()}</div>
+  <p class="note">屋苑資料為 2026-12-27 快照；價格未有公開資料嘅會寫「未公佈」，唔會估。地圖 © OpenStreetMap contributors。</p>`;
+}
+function cmpTable(){
+  if(!cmpA||!cmpB) return `<p class="note">已揀：${cmpA?cmpA.name:"未揀"} ／ ${cmpB?cmpB.name:"未揀"}</p>`;
+  const rows=[["地區","district"],["狀態","status"],["落成","done"],["發展商","dev"],["單位數目","units"],["戶型","size"],["價錢","price"],["最近港鐵","mtr"]];
+  return `<table class="cmp"><tr><th></th><th>${cmpA.name}</th><th>${cmpB.name}</th></tr>
+  ${rows.map(r=>`<tr><td>${r[0]}</td><td>${cmpA[r[1]]}</td><td>${cmpB[r[1]]}</td></tr>`).join("")}</table>`;
+}
+function estateDetail(name){
+  const e=ESTATES.find(x=>x.name===name);
+  dlg(e.name,`<span class="badge">${e.status}</span><br><br>
+  ${e.district} · ${e.mtr}<br>發展商：${e.dev}<br>落成：${e.done}<br>單位：${e.units}<br>戶型：${e.size}<br>價錢：${e.price}
+  <br><br><button class="btn" style="margin:0" onclick="addCmp('${e.name}')">加入比較</button>
+  <button class="btn ghost" style="margin:0 0 0 8px" onclick="document.getElementById('dlg').close();go('play')">入去住下先</button>`);
+}
+function addCmp(name){
+  const e=ESTATES.find(x=>x.name===name);
+  if(!cmpA||cmpA.name===name) cmpA=e; else if(!cmpB||cmpB.name===name) cmpB=e; else {cmpA=cmpB;cmpB=e}
+  document.getElementById("dlg").close(); renderPrivate(); initMap();
+}
+function initMap(){
+  const el=$("#map"); if(!el||typeof L==="undefined") return;
+  if(map){map.remove();map=null}
+  map=L.map(el,{scrollWheelZoom:false}).setView([22.36,114.13],11);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+  ESTATES.filter(e=>(pFilter.region==="全部"||e.region===pFilter.region)&&(pFilter.status==="全部"||e.status===pFilter.status))
+   .forEach(e=>{L.marker([e.lat,e.lng]).addTo(map).bindPopup(`<b>${e.name}</b><br>${e.district} · ${e.status}<br>落成 ${e.done}`)
+     .on("click",()=>{});});
+  setTimeout(()=>map&&map.invalidateSize(),60);
+}
+
+
+/* ---------- me / profile ---------- */
+function renderMe(){
+  $("#view-me").innerHTML=`
+  <div class="sec"><h2>我的</h2><p>填一次，資助計劃即刻幫你計 ✓／✗。資料只存喺你部電話（localStorage），唔會上傳。</p></div>
+  <form class="profile" id="pform">
+    <label>每月入息（HK$）</label><input name="income" type="number" inputmode="numeric" value="${profile.income}" placeholder="例如 25000">
+    <label>總資產（HK$）</label><input name="assets" type="number" inputmode="numeric" value="${profile.assets}" placeholder="例如 400000">
+    <label>家庭人數</label><select name="size">${[1,2,3,4].map(n=>`<option ${profile.size==n?"selected":""} value="${n}">${n}${n===4?"+":""} 人</option>`).join("")}</select>
+    <label>年齡</label><input name="age" type="number" inputmode="numeric" value="${profile.age}">
+    <label>居港年期</label><input name="years" type="number" inputmode="numeric" value="${profile.years}">
+    <label>心儀地區</label><select name="district">${["港島","九龍","新界"].map(d=>`<option ${profile.district===d?"selected":""}>${d}</option>`).join("")}</select>
+    <label><input type="checkbox" name="own" ${profile.own?"checked":""} style="width:auto"> 我已經有物業</label>
+    <label><input type="checkbox" name="prh" ${profile.prh?"checked":""} style="width:auto"> 我而家住緊公屋</label>
+    <button class="btn" style="margin:18px 0" type="submit">儲存，睇我申請得邊啲</button>
+  </form>
+  <p class="note">Houseport v1 冇帳戶、冇後台：個人檔案、小夥伴同揀咗邊間屋都只存喺呢部裝置。之後可以加 Supabase 帳戶同步同真朋友邀請。</p>`;
+  $("#pform").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    profile={income:f.get("income"),assets:f.get("assets"),size:+f.get("size"),age:f.get("age"),years:f.get("years"),district:f.get("district"),own:!!f.get("own"),prh:!!f.get("prh")};
+    store.set("profile",profile); renderSchemes(); go("schemes");};
+}
+
+/* ---------- pixel sprites (drawn in Mameya style; Art by Mameya Type) ---------- */
+const SPRITES={
+cat:{name:"薑貓",pal:{o:"#e08a3c",d:"#b96a26",w:"#fff6ea",p:"#f2a7b8",k:"#2b2320",c:"#c94f4f"},
+map:["................","..oo........oo..",".oddo......oddo.",".oddooooooooddo.","..oooooooooooo..",".oooooooooooooo.",".ookkoooooookko.",".ookwwoooowwko..",".ooooooppooooo..","..oooowwwwooo...","...oooooooooo...","..occccccccco...","..owwwwwwwwww...","..owwwwwwwwww...","...oo......oo...","................"]},
+hamster:{name:"金倉鼠",pal:{o:"#e5b45e",d:"#c08f3a",w:"#fff8ec",p:"#f2a7b8",k:"#2b2320",c:"#e5b45e"},
+map:["................","...oo......oo...","..oddo....oddo..","..oooooooooooo..",".oooooooooooooo.",".oooooooooooooo.",".ookkoooooookko.",".ookwwoooowwko..",".opppooooooppp..","..oooowwwwooo...","...owwwwwwwwo...","..owwwwwwwwww...","..owwwwwwwwww...","..owwwwwwwwww...","...oo......oo...","................"]},
+chicken:{name:"白小雞",pal:{o:"#fdfbf4",d:"#e3dcc8",w:"#ffffff",p:"#f2a7b8",k:"#2b2320",c:"#e08a3c"},
+map:["................","......cccc......",".....cccccc.....","....oooooooo....","...oooooooooo...","..oooooooooooo..","..ookkoooookko..","..ookwwoowwko...","..ooooocccoooo..","..opppocccoppp..","...oooooooooo...","..oooooooooooo..","..oooooooooooo..","...oooooooooo...","....cc....cc....","................"]}};
+const spriteCache={};
+function spriteURL(sp,dir,frame){
+  const key=sp+dir+frame; if(spriteCache[key])return spriteCache[key];
+  const s=SPRITES[sp],cv=document.createElement("canvas");cv.width=cv.height=16;
+  const ctx=cv.getContext("2d");
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    let ch=s.map[y][x];
+    if(dir==="back"&&(ch==="k"||ch==="p"))ch="o";
+    if(!s.pal[ch])continue;
+    let dx=x; if(dir==="left")dx=15-x;
+    if(dir==="left"||dir==="right"){ if(x>12)continue; dx=dir==="right"?x+2:13-x; }
+    ctx.fillStyle=s.pal[ch];ctx.fillRect(dx,y+(frame&&y>12?-1:0),1,1);
+  }
+  return spriteCache[key]=cv.toDataURL();
+}
+
+/* ---------- furnished plan (official 翱然 style; 示意圖) ---------- */
+function planSVG(house,mini){
+  const beds=house.rooms;
+  const bed2=beds>=2?`<rect x="252" y="150" width="128" height="118" fill="#efe7d8"/><rect x="292" y="196" width="80" height="64" rx="6" fill="#f7f2e6"/><rect x="292" y="196" width="26" height="64" fill="#7d9b76"/><text x="330" y="234" class="fl">B2</text>`:"";
+  const bed3=beds>=3?`<rect x="252" y="40" width="128" height="104" fill="#e9e0cd"/><rect x="296" y="66" width="76" height="58" rx="6" fill="#f7f2e6"/><rect x="296" y="66" width="24" height="58" fill="#a8b8a0"/><text x="330" y="100" class="fl">B3</text>`:"";
+  const bathX=beds>=3?150:252;
+  return `<svg class="plan" viewBox="0 0 400 520" role="img" aria-label="${house.name} 家具平面圖">
+  <defs><pattern id="tile${mini?"m":""}" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#f1eadd"/><path d="M0 0H34V34" fill="none" stroke="#ddd2bd"/></pattern></defs>
+  <style>.fl{font:700 13px "Noto Sans TC";fill:#fff;text-shadow:0 1px 2px #0008}.rm{font:600 12px "Noto Sans TC";fill:#8a7c63}</style>
+  <rect x="8" y="8" width="384" height="438" fill="url(#tile${mini?"m":""})" stroke="#2e2a26" stroke-width="13"/>
+  <rect x="20" y="20" width="96" height="150" fill="#3a3632"/>
+  <rect x="30" y="32" width="34" height="30" rx="4" fill="#f7f7f7"/><circle cx="84" cy="47" r="13" fill="#c96f3f"/>
+  <rect x="30" y="78" width="40" height="58" fill="#222"/><circle cx="50" cy="94" r="10" fill="none" stroke="#999" stroke-width="2"/><circle cx="50" cy="120" r="10" fill="none" stroke="#999" stroke-width="2"/>
+  <rect x="28" y="176" width="76" height="40" rx="7" fill="#a9744a"/><text x="58" y="201" class="fl">A1</text>
+  <rect x="24" y="252" width="52" height="104" rx="12" fill="#5d7d55"/><rect x="32" y="264" width="36" height="34" rx="8" fill="#7d9b76"/><rect x="32" y="306" width="36" height="34" rx="8" fill="#7d9b76"/><text x="38" y="330" class="fl">A3</text>
+  <rect x="88" y="272" width="34" height="66" rx="14" fill="#c49a6c"/><text x="94" y="310" class="fl">A4</text>
+  <rect x="196" y="258" width="26" height="96" rx="6" fill="#a9744a"/><text x="198" y="312" class="fl">A5</text>
+  <rect x="${bathX}" y="20" width="128" height="118" fill="#e8e2d4"/>
+  <rect x="${bathX+10}" y="30" width="38" height="30" rx="4" fill="#fff"/><rect x="${bathX+58}" y="30" width="34" height="52" rx="14" fill="#fff"/>
+  <rect x="${bathX+98}" y="24" width="24" height="108" fill="#dfe9e6"/><text x="${bathX+12}" y="128" class="rm">浴室</text>
+  ${bed3}${bed2}
+  <rect x="252" y="272" width="128" height="166" fill="#efe7d8"/>
+  <rect x="282" y="330" width="92" height="100" rx="7" fill="#f7f2e6"/><rect x="282" y="330" width="34" height="100" fill="#7d9b76"/>
+  <rect x="336" y="336" width="32" height="42" rx="8" fill="#fff"/><text x="322" y="386" class="fl">B1</text>
+  <rect x="300" y="282" width="72" height="36" rx="5" fill="#c49a6c"/><text x="326" y="305" class="fl">B3</text>
+  <circle cx="160" cy="300" r="21" fill="#33526b"/><text x="152" y="307" style="font:900 19px 'Noto Serif TC';fill:#fff">${house.rooms===0?"S":house.rooms}</text>
+  <text x="128" y="60" class="rm">玄關</text><text x="128" y="210" class="rm">客／飯廳</text>
+  ${house.balcony?`<rect x="96" y="452" width="208" height="58" fill="#d9d2c2" stroke="#6b6252" stroke-width="5"/><rect x="238" y="460" width="52" height="42" rx="5" fill="#f2ede0"/><text x="150" y="488" class="rm">露台</text>`:`<text x="150" y="488" class="rm">（冇露台）</text>`}
+  ${mini?"":`<text x="14" y="516" style="font:11px 'Noto Sans TC';fill:#8a7c63">比例 0 ─── 1 ─── 2米/M · 示意圖（${house.official?"參考房協官方家具平面圖風格":"Houseport 繪製"}）</text>`}
+  </svg>`;
+}
+
+/* ---------- 玩到當買左 engine ---------- */
+const SPOTS={kitchen:{x:24,y:27,label:"廚房"},dining:{x:22,y:44,label:"餐桌"},sofa:{x:24,y:63,label:"梳化"},bed:{x:72,y:74,label:"床"},bath:{x:74,y:20,label:"浴室"},desk:{x:74,y:58,label:"書桌"},balcony:{x:42,y:93,label:"露台"},door:{x:42,y:14,label:"門口"},living:{x:42,y:52,label:"客廳"}};
+const ACTIONS={
+ cook:{spot:"kitchen",need:"hunger",amt:55,dur:5200,think:"肚餓，煮啲嘢食先",done:"煮好啦，開飯！",next:"eat"},
+ eat:{spot:"dining",need:"hunger",amt:45,dur:4600,think:"開飯",done:"好飽，滿足"},
+ sleep:{spot:"bed",need:"energy",amt:70,dur:8000,think:"眼瞓，瞓陣先",done:"瞓醒，精神晒"},
+ toilet:{spot:"bath",need:"bladder",amt:90,dur:3200,think:"急尿急尿",done:"舒服晒"},
+ shower:{spot:"bath",need:"hygiene",amt:85,dur:5200,think:"沖個涼先",done:"香噴噴"},
+ tv:{spot:"sofa",need:"fun",amt:55,dur:6500,think:"煲劇時間",done:"套劇幾好睇"},
+ clean:{spot:"living",need:"hygiene",amt:25,dur:5200,think:"執下間屋先",done:"乾淨晒"},
+ bbq:{spot:"balcony",need:"fun",amt:65,dur:7000,think:"露台 BBQ！",done:"燒嘢食最正"},
+ desk:{spot:"desk",need:"fun",amt:40,dur:5600,think:"睇下書先",done:"學到嘢"},
+ chat:{spot:"sofa",need:"social",amt:60,dur:5200,think:"搵朋友傾偈",done:"傾得好開心"}};
+const NEEDS=[["hunger","飽肚"],["energy","體力"],["bladder","廁所"],["hygiene","清潔"],["fun","娛樂"],["social","社交"]];
+let play={timer:null,raf:null,house:store.get("house","hemma-h"),species:store.get("species","cat"),
+  x:42,y:52,tx:42,ty:52,dir:"down",frame:0,busy:false,queue:[],needs:{hunger:72,energy:80,bladder:78,hygiene:82,fun:64,social:58},
+  friends:store.get("friends",[]),friendPos:[]};
+function houseById(id){return HOUSES.find(h=>h.id===id)||HOUSES[0]}
+function renderPlay(){
+  const house=houseById(play.house);
+  $("#view-play").innerHTML=`
+  <div class="sec"><h2>玩到當買左</h2><p>揀間屋，俾小夥伴入去住。佢有自己嘅諗法，你可以俾指令、做大決定，但唔好諗住完全控制佢。</p></div>
+  <div class="house-row">${HOUSES.map(h=>`
+    <button class="house-thumb ${h.id===play.house?"on":""}" onclick="moveHouse('${h.id}')">
+      <span class="thumb">${planSVG(h,true)}</span><small>${h.name}<br>${h.sub}</small></button>`).join("")}</div>
+  <div id="scene">${planSVG(house,false)}
+    ${Object.entries(SPOTS).map(([k,s])=>`<button class="hotspot" aria-label="${s.label}" style="left:${s.x-9}%;top:${s.y-7}%;width:18%;height:14%" onclick="spotTap('${k}')"></button>`).join("")}
+    <div class="plumbob" id="plumbob"></div>
+    <div class="pet" id="pet"><img alt="小夥伴"></div>
+    <div class="thought" id="thought" style="display:none"></div>
+    <span id="friendLayer"></span>
+  </div>
+  <div id="queueLine"></div>
+  <div class="needs">${NEEDS.map(n=>`<div class="need" id="need-${n[0]}"><span>${n[1]}</span><span class="bar"><i></i></span></div>`).join("")}</div>
+  <div class="actions">
+    ${[["cook","煮飯"],["eat","食飯"],["sleep","瞓覺"],["shower","沖涼"],["toilet","去廁所"],["tv","煲劇"],["clean","打掃"],["bbq","露台 BBQ"]].map(a=>`<button onclick="command('${a[0]}',true)">${a[1]}</button>`).join("")}
+  </div>
+  <div class="actions">
+    <button class="big" onclick="bigDecision('party')">大決定：開派對</button>
+    <button class="big" onclick="bigDecision('early')">大決定：早啲瞓</button>
+    <button class="big" onclick="bigDecision('allnight')">大決定：通宵煲劇</button>
+    <button onclick="inviteFriend()">邀請朋友</button>
+  </div>
+  <div class="sec"><h2 style="font-size:19px">揀小夥伴</h2></div>
+  <div class="species">${Object.entries(SPRITES).map(([k,s])=>`
+    <button class="${play.species===k?"on":""}" onclick="setSpecies('${k}')">
+      <span class="face"><img src="${spriteURL(k,"down",0)}" alt="${s.name}"></span><small>${s.name}</small></button>`).join("")}</div>
+  <p class="note">而家住緊：${house.name}（${house.sub}）${house.official?` · <a href="${house.url}" target="_blank" rel="noopener">房協官方平面圖</a>`:" · 示意圖"}<br>
+  小夥伴造型參考 Mameya Critters，Art by Mameya Type。朋友邀請 v1 係本機示範，唔係真帳戶。</p>`;
+  drawPet(); drawFriends(); updateNeeds();
+}
+function moveHouse(id){play.house=id;store.set("house",id);play.x=42;play.y=52;play.queue=[];renderPlay();say("搬新屋啦！")}
+function setSpecies(k){play.species=k;store.set("species",k);renderPlay();say("你好呀！")}
+function say(t){const el=$("#thought");if(!el)return;el.textContent=t;el.style.display="block";
+  el.style.left=play.x+"%";el.style.top=(play.y-6)+"%";
+  clearTimeout(say._t);say._t=setTimeout(()=>{el.style.display="none"},3400)}
+function drawPet(){
+  const pet=$("#pet");if(!pet)return;
+  pet.style.left=play.x+"%";pet.style.top=play.y+"%";
+  pet.querySelector("img").src=spriteURL(play.species,play.dir,play.frame);
+  const pb=$("#plumbob");pb.style.left=play.x+"%";pb.style.top=play.y+"%";
+  const th=$("#thought");if(th.style.display!=="none"){th.style.left=play.x+"%";th.style.top=(play.y-6)+"%"}
+}
+function drawFriends(){
+  const layer=$("#friendLayer");if(!layer)return;
+  layer.innerHTML=play.friendPos.map((f,i)=>`<span class="pet" style="left:${f.x}%;top:${f.y}%;width:30px;height:30px"><img src="${spriteURL(f.sp,f.dir,0)}" alt="朋友"></span>`).join("");
+}
+function updateNeeds(){
+  NEEDS.forEach(n=>{const el=$("#need-"+n[0]);if(!el)return;
+    const v=Math.max(0,Math.min(100,play.needs[n[0]]));
+    el.querySelector("i").style.width=v+"%";el.classList.toggle("low",v<32);});
+  const q=$("#queueLine");if(q)q.textContent=play.queue.length?("排隊中："+play.queue.map(a=>ACTIONS[a].think).join(" → ")):"";
+}
+function walkTo(spot,done){
+  const s=SPOTS[spot];play.tx=s.x;play.ty=s.y;
+  const step=()=>{
+    const dx=play.tx-play.x,dy=play.ty-play.y,dist=Math.hypot(dx,dy);
+    if(dist<0.6){play.frame=0;drawPet();done&&done();return}
+    play.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+    const speed=0.14; /* slow stroll */
+    play.x+=dx/dist*Math.min(speed,dist);play.y+=dy/dist*Math.min(speed,dist);
+    play.frame=play.frame?0:1;drawPet();
+    play.raf=requestAnimationFrame(()=>setTimeout(step,90));
+  };step();
+}
+function doAction(key,byUser){
+  const a=ACTIONS[key];if(!a)return;
+  if(key==="bbq"&&!houseById(play.house).balcony){say("呢間屋冇露台，BBQ 唔到");play.busy=false;nextInQueue();return}
+  play.busy=true;say(a.think);
+  walkTo(a.spot,()=>{
+    setTimeout(()=>{
+      play.needs[a.need]=Math.min(100,play.needs[a.need]+a.amt);
+      if(key==="cook")play.needs.hunger=Math.min(100,play.needs.hunger+10);
+      say(a.done);updateNeeds();play.busy=false;
+      if(a.next&&!play.queue.length){play.queue.push(a.next)}
+      nextInQueue();
+    },a.dur);
+  });
+}
+function command(key,byUser){
+  if(key==="sleep"&&play.needs.energy>78&&Math.random()<0.45){
+    say("我唔眼瞓喎，去煲劇先");play.queue.push("tv");nextInQueue();return}
+  play.queue.push(key);updateNeeds();nextInQueue();
+}
+function nextInQueue(){
+  if(play.busy||curTab!=="play")return;
+  const next=play.queue.shift();updateNeeds();
+  if(next)doAction(next,true);
+}
+function spotTap(spot){
+  const map={kitchen:"cook",dining:"eat",sofa:"tv",bed:"sleep",bath:"shower",desk:"desk",balcony:"bbq",living:"clean",door:"chat"};
+  if(map[spot])command(map[spot],true);
+}
+function bigDecision(kind){
+  if(kind==="party"){say("開派對！");command("bbq",true);command("chat",true);command("tv",true)}
+  if(kind==="early"){say("好啦，早啲瞓");command("shower",true);command("sleep",true)}
+  if(kind==="allnight"){say("通宵煲劇，唔瞓啦");command("tv",true);command("eat",true);command("tv",true)}
+}
+function inviteFriend(){
+  const code="HP-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  const species=["cat","hamster","chicken"].filter(s=>s!==play.species);
+  const sp=species[Math.floor(Math.random()*species.length)];
+  play.friends.push({code,sp});store.set("friends",play.friends);
+  play.friendPos.push({sp,x:30+Math.random()*35,y:45+Math.random()*25,dir:"down"});
+  drawFriends();say("朋友嚟咗玩！");
+  dlg("邀請朋友","邀請碼：<b>"+code+"</b><br><br>v1 係本機示範：朋友小夥伴已經入咗嚟同你一齊住。真帳戶邀請要等之後加後台先做到。");
+}
+function autonomy(){
+  if(curTab!=="play"||play.busy||play.queue.length)return;
+  const lowest=NEEDS.map(n=>n[0]).sort((a,b)=>play.needs[a]-play.needs[b])[0];
+  const byNeed={hunger:"cook",energy:"sleep",bladder:"toilet",hygiene:"shower",fun:Math.random()<0.5?"tv":"bbq",social:"chat"};
+  if(play.needs[lowest]<62||Math.random()<0.35)doAction(byNeed[lowest],false);
+  else{const spots=["living","sofa","desk","balcony","dining"];
+    play.busy=true;walkTo(spots[Math.floor(Math.random()*spots.length)],()=>{play.busy=false;say(["間屋幾舒服","望下窗外先","發下呆先","呢度幾好住"][Math.floor(Math.random()*4)])});}
+}
+function startPlay(){
+  renderPlay();
+  play.friendPos=play.friends.map((f,i)=>({sp:f.sp,x:30+i*14,y:50,dir:"down"}));drawFriends();
+  stopPlay();
+  play.timer=setInterval(()=>{
+    NEEDS.forEach(n=>play.needs[n[0]]=Math.max(0,play.needs[n[0]]-(n[0]==="bladder"?1.6:1.0)));
+    play.friendPos.forEach(f=>{f.x=Math.max(16,Math.min(84,f.x+(Math.random()-0.5)*7));
+      f.y=Math.max(18,Math.min(88,f.y+(Math.random()-0.5)*7));f.dir=Math.random()<0.5?"left":"right"});
+    drawFriends();updateNeeds();autonomy();
+  },4200);
+  setTimeout(()=>{if(curTab==="play")say("我自己生活，你望住就得")},700);
+}
+function stopPlay(){if(play.timer)clearInterval(play.timer);if(play.raf)cancelAnimationFrame(play.raf);play.timer=null}
+
+/* ---------- init ---------- */
+renderHome();renderSchemes();renderPrivate();renderMe();renderTabs();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+</script>
+</body>
+</html>

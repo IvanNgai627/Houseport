@@ -1,0 +1,14 @@
+{
+  "name": "Houseport — 香港房屋，一個 App 睇晒",
+  "short_name": "Houseport",
+  "description": "資助房屋計劃、私樓屋苑資訊，同埋玩到當買左。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f5",
+  "theme_color": "#1d5c57",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
