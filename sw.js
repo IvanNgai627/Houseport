@@ -1,5 +1,5 @@
-const CACHE="houseport-v5";
-const SHELL=["./","index.html","assets.js","photos.js","plans.js","manifest.webmanifest","icon.svg","apple-touch-icon.svg"];
+const CACHE="houseport-v6";
+const SHELL=["./","index.html","assets.js","photos.js","plans.js","manifest.webmanifest","icon.svg","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
