@@ -272,7 +272,7 @@ function photo(name){return PHOTOS[name]||null}
 $("#bg").style.backgroundImage="url("+(PHOTOS.HARBOUR||window.HARBOUR||"")+")";
 const money=n=>"HK$"+Number(n).toLocaleString();
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.3），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
+function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.4），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
 function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><div class="inner">${html}${footerHTML()}</div></div>`;window.scrollTo(0,0);calcAllMortgages()}
 function closeOverlay(){$("#overlay").innerHTML="";if(curTab==="private")initMap();if(curTab==="projects")initProjMap()}
 function closeOverlaySilent(){$("#overlay").innerHTML=""}
@@ -473,7 +473,7 @@ function renderHome(){
 }
 function updateLog(){overlay._rerun=updateLog;overlay(`${topbar()}<div class="detail">
  <p class="eyebrow">Houseport</p><h1>更新日誌</h1>
- <p><b>2026年12月27日</b> — Houseport v3.3：新 App icon（維多利亞港航拍），主畫面名稱 HouseportHK。</p>
+ <p><b>2026年12月27日</b> — Houseport v3.4：新 App icon（維多利亞港航拍），主畫面名稱 HouseportHK。</p>
  <p><b>2026年12月27日</b> — Houseport v3.0：版面同 Muse 版完全對齊（首頁次序、卡片、顏色、字體、底欄）；6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型；翱然用房協官方平面圖。</p>
  <p>GitHub 版係靜態快照，冇每日自動更新；Muse 版先有每日官方來源檢查。申請前請核對官方公布。</p>
  <h3>官方來源</h3>
