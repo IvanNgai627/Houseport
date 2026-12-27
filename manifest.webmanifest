@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f7f5",
-  "theme_color": "#1d5c57",
+  "theme_color": "#1d5f86",
   "categories": ["lifestyle", "productivity"],
   "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
 }

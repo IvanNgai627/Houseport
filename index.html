@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Houseport — 香港房屋，一個 App 睇晒</title>
 <meta name="description" content="資助房屋計劃、私樓屋苑資訊，同埋玩到當買左：小夥伴入住你心儀嘅單位。">
-<meta name="theme-color" content="#1d5c57">
+<meta name="theme-color" content="#dcebf5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--ink:#17201e;--muted:#5d6d69;--green:#1d5c57;--green2:#2e7d74;--red:#b3402e;--paper:rgba(252,251,247,.88);--line:rgba(23,32,30,.12)}
+:root{--ink:#16324a;--muted:#5a7183;--green:#1d5f86;--green2:#2e7da8;--red:#b23a2a;--paper:rgba(242,247,250,.88);--line:rgba(22,50,74,.13)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);min-height:100vh}
@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:20;padding:14px 18px 8px;background:linear-
 .logo{font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;letter-spacing:.5px}
 .logo span{color:var(--green)}
 .tagline{color:var(--muted);font-size:13px;margin-top:2px}
-main{max-width:680px;margin:0 auto;padding:6px 0 110px}
+main{max-width:640px;margin:0 auto;padding:6px 0 110px}
 .view{display:none}.view.on{display:block}
 .stories{display:flex;gap:16px;overflow-x:auto;padding:12px 18px 6px;scrollbar-width:none}
 .stories::-webkit-scrollbar{display:none}
@@ -120,427 +120,694 @@ dialog{border:0;border-radius:20px;padding:22px;max-width:min(92vw,420px);font:i
 dialog::backdrop{background:rgba(23,32,30,.4)}
 dialog h3{font-family:"Noto Serif TC",serif;margin:0 0 8px}
 dialog p{font-size:14px;line-height:1.65;color:var(--muted)}
+
+.heart{background:none;border:0;font-size:22px;cursor:pointer;color:#c8d4dc;padding:4px}
+.heart.on{color:var(--red)}
+.seal{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:8px;background:var(--red);color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:22px;transform:rotate(-4deg)}
+.giant{height:180px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#dcebf5,#f2f7fa);font-family:"Noto Serif TC",serif;font-weight:900;font-size:84px;color:var(--green)}
+.countdown{display:flex;gap:14px;padding:6px 18px}
+.countdown div{text-align:center}.countdown b{font-family:"Noto Serif TC",serif;font-size:30px;display:block}
+.countdown small{color:var(--muted);font-size:12px}
+.sheet{border-top:1px solid var(--line);background:rgba(255,255,255,.65)}
+.searchbar{margin:8px 18px;width:calc(100% - 36px);padding:12px 16px;border:1.5px solid var(--line);border-radius:99px;background:rgba(255,255,255,.85);font:inherit;font-size:15px}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(242,247,250,.98);overflow-y:auto;padding-bottom:60px}
+.overlay .close{position:sticky;top:10px;float:right;margin:10px 14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer;z-index:2}
+.check{display:flex;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.check input{width:19px;height:19px;accent-color:var(--green)}
+.progress{height:8px;border-radius:99px;background:rgba(22,50,74,.1);margin:8px 18px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green2)}
+.pet .spr{width:30px;height:30px;background-repeat:no-repeat;image-rendering:pixelated}
+.friendpet .spr{width:27px;height:27px}
+#scene.dark{filter:brightness(.55) saturate(.8)}
+.fx{position:absolute;width:22px;height:22px;margin:-58px 0 0 6px;background-repeat:no-repeat;image-rendering:pixelated;z-index:8;pointer-events:none}
+input.code{width:calc(100% - 36px);margin:6px 18px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;font-size:14px;background:rgba(255,255,255,.85)}
+select.remind{font:inherit;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;padding:10px 18px}
+.bars i{flex:1;background:var(--green2);border-radius:6px 6px 0 0;min-height:8px}
+.locked input,.locked select{opacity:.75;background:rgba(255,255,255,.5)}
+footer{padding:22px 18px 8px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+@media (prefers-color-scheme:dark){body{color:#e8f1f7}#bg::after{background:linear-gradient(180deg,rgba(10,25,38,.55),rgba(10,25,38,.92) 46%,rgba(10,25,38,.97))}nav.tabs{background:rgba(10,25,38,.96)}.sec p,.rowitem p,.note{color:#a9bfce}.chip,.actions button{background:rgba(255,255,255,.1);color:#e8f1f7}}
 </style>
 </head>
 <body>
 <div id="bg"></div><div id="ink"></div>
-<header>
-  <div class="logo">House<span>port</span></div>
-  <div class="tagline">香港房屋，一個 App 睇晒 · 資料截至 2026-12-27</div>
-</header>
+<header><div class="logo">House<span>port</span></div>
+<div class="tagline">香港房屋，一個 App 睇晒 · 資料截至 2026年12月27日 · v2</div></header>
 <main>
-  <section class="view on" id="view-home"></section>
-  <section class="view" id="view-schemes"></section>
-  <section class="view" id="view-private"></section>
-  <section class="view" id="view-play"></section>
-  <section class="view" id="view-me"></section>
+<section class="view on" id="view-home"></section>
+<section class="view" id="view-schemes"></section>
+<section class="view" id="view-private"></section>
+<section class="view" id="view-projects"></section>
+<section class="view" id="view-play"></section>
+<section class="view" id="view-me"></section>
+<footer>Houseport 資料截至 2026年12月27日，GitHub 版係靜態快照，唔會自動更新；申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>
 </main>
 <nav class="tabs" id="tabs"></nav>
-<dialog id="dlg"><h3 id="dlgTitle"></h3><p id="dlgBody"></p><button class="btn" style="margin:8px 0 0" onclick="document.getElementById('dlg').close()">知道</button></dialog>
+<div id="overlay"></div>
 <script src="assets.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem("houseport."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("houseport."+k,JSON.stringify(v))}catch(e){}}};
 $("#bg").style.backgroundImage="url("+window.HARBOUR+")";
-function dlg(t,b){$("#dlgTitle").textContent=t;$("#dlgBody").innerHTML=b;$("#dlg").showModal()}
+const money=n=>"HK$"+Number(n).toLocaleString();
+function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><button class="close" onclick="closeOverlay()" aria-label="關閉">✕</button>${html}</div>`;window.scrollTo(0,0)}
+function closeOverlay(){$("#overlay").innerHTML="";if(curTab==="private")initMap();if(curTab==="projects")initProjMap()}
 
-/* ---------- data (snapshot 2026-12-27) ---------- */
+/* ===== schemes (Space data, 2026-12-27) ===== */
+const WHITE={i1:30000,a1:615000,i2:60000,a2:1230000};
+const PRH_LIM=[[13230,295000],[20470,404000],[25130,532000],[31440,621000],[36670,692000],[41000,731000],[44300,770000],[46620,810000],[48900,850000],[51200,890000]];
 const SCHEMES=[
-{id:"hs",name:"房協資助出售房屋",org:"香港房屋協會",status:"申請中",hot:true,deadline:"「翱然／灝然」2027年1月7日晚上7時截止",desc:"房協新一期資助出售項目：啟德「翱然」同粉嶺「灝然」，折扣價出售，抽籤揀樓。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.hkhs.com/tc",urlLabel:"房協官方網站"},
-{id:"prh",name:"公屋",org:"香港房屋委員會",status:"長期接受申請",desc:"公共租住房屋，非長者一人申請者行配額及計分制，輪候時間長，宜早申請霸位。",income1:12800,income2:19800,asset1:289000,asset2:391000,url:"https://www.housingauthority.gov.hk/tc/flat-application/application-guide/index.html",urlLabel:"房委會申請須知"},
-{id:"efas",name:"特快公屋",org:"香港房屋委員會",status:"留意公布",desc:"特快公屋編配計劃：接受較不受歡迎單位，換取快啲上樓，每年推出一次左右。",income1:12800,income2:19800,asset1:289000,asset2:391000,url:"https://www.housingauthority.gov.hk/tc/flat-application/index.html",urlLabel:"房委會申請專頁"},
-{id:"hos",name:"居屋",org:"香港房屋委員會",status:"留意公布",desc:"居者有其屋：折扣價買新居屋，綠表／白表抽籤。下一期公布時 Houseport 會更新。",income1:30000,income2:60000,asset1:615000,asset2:1230000,url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html",urlLabel:"房委會居屋專頁"},
-{id:"wsm",name:"白居二",org:"香港房屋委員會",status:"留意公布",desc:"白表居屋第二市場計劃：白表人士免補地價買二手居屋／綠置居，每年配額抽籤。",income1:30000,income2:60000,asset1:615000,asset2:1230000,url:"https://www.housingauthority.gov.hk/tc/home-ownership/white-form-secondary-market/index.html",urlLabel:"白居二專頁"},
-{id:"starter",name:"首置",org:"市區重建局／政府",status:"留意公布",desc:"首置上車盤：折扣價賣俾首次置業人士，過往有煥然懿居等項目，留意重推消息。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.ura.org.hk/tc",urlLabel:"市建局官方網站"},
-{id:"lokkin",name:"樂建居",org:"香港房屋協會",status:"留意公布",desc:"房協「樂建居」資助出售房屋，俾夾心階層多一個上車選擇，留意新一期公布。",income1:33000,income2:66000,asset1:925000,asset2:1850000,url:"https://www.hkhs.com/tc",urlLabel:"房協官方網站"}];
-const ESTATES=[
-{name:"海瑅灣",district:"將軍澳",region:"新界",status:"預售中",done:"2027",dev:"信和置業等",units:"約 2,000 伙",size:"開放式至三房",price:"未公佈",lat:22.305,lng:114.263,mtr:"康城站"},
-{name:"SIERRA SEA",district:"西沙",region:"新界",status:"預售中",done:"2027",dev:"新鴻基地產",units:"約 9,700 伙（全期）",size:"一房至四房",price:"未公佈",lat:22.427,lng:114.235,mtr:"烏溪沙站（接駁）"},
-{name:"花語海",district:"屯門",region:"新界",status:"預售中",done:"2026",dev:"華懋集團",units:"約 1,200 伙",size:"開放式至三房",price:"未公佈",lat:22.378,lng:113.973,mtr:"屯門站"},
-{name:"擎海",district:"屯門",region:"新界",status:"興建中",done:"2027",dev:"新鴻基地產",units:"約 800 伙",size:"一房至三房",price:"未公佈",lat:22.392,lng:113.975,mtr:"屯門站"},
-{name:"DEEP WATER SOUTH",district:"黃竹坑",region:"港島",status:"預售中",done:"2027",dev:"會德豐地產等",units:"約 600 伙",size:"兩房至四房",price:"未公佈",lat:22.247,lng:114.168,mtr:"黃竹坑站"},
-{name:"One Centric",district:"半山",region:"港島",status:"興建中",done:"2028",dev:"未公佈",units:"未公佈",size:"未公佈",price:"未公佈",lat:22.281,lng:114.152,mtr:"西營盤站"},
-{name:"PARK SILICON",district:"元朗",region:"新界",status:"興建中",done:"2028",dev:"未公佈",units:"未公佈",size:"未公佈",price:"未公佈",lat:22.456,lng:114.025,mtr:"元朗站"},
-{name:"啟德海灣",district:"啟德",region:"九龍",status:"已落成入伙",done:"2025",dev:"嘉華國際等",units:"約 2,100 伙",size:"開放式至三房",price:"二手參考價以市場為準",lat:22.322,lng:114.205,mtr:"啟德站"},
-{name:"柏傲莊",district:"大圍",region:"新界",status:"已落成入伙",done:"2024",dev:"新世界發展",units:"約 3,000 伙",size:"一房至四房",price:"二手參考價以市場為準",lat:22.373,lng:114.179,mtr:"大圍站"},
-{name:"日出康城",district:"將軍澳",region:"新界",status:"已落成入伙",done:"分期落成",dev:"港鐵／發展商",units:"約 25,000 伙（全期）",size:"開放式至四房",price:"二手參考價以市場為準",lat:22.295,lng:114.270,mtr:"康城站"},
-{name:"太古城",district:"鰂魚涌",region:"港島",status:"已落成入伙",done:"1970–80年代",dev:"太古地產",units:"約 12,600 伙",size:"兩房至四房",price:"二手參考價以市場為準",lat:22.285,lng:114.218,mtr:"太古站"},
-{name:"美孚新邨",district:"荔枝角",region:"九龍",status:"已落成入伙",done:"1960–70年代",dev:"新世界發展等",units:"約 13,500 伙",size:"一房至三房",price:"二手參考價以市場為準",lat:22.337,lng:114.137,mtr:"美孚站"}];
-const HOUSES=[
-{id:"hemma-h",name:"翱然 H單位",sub:"啟德 · 一房 333呎",rooms:1,sqft:333,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
-{id:"hemma-2",name:"翱然 兩房",sub:"啟德 · 兩房約 450呎",rooms:2,sqft:450,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
-{id:"hemma-3",name:"翱然 三房",sub:"啟德 · 三房約 600呎",rooms:3,sqft:600,balcony:true,official:true,url:"https://hemmasky.hkhs.com/floor-plan/typical-floor-plan"},
-{id:"studio",name:"開放式小窩",sub:"市區 · 開放式 220呎",rooms:0,sqft:220,balcony:false},
-{id:"hos-1",name:"居屋一房",sub:"新界 · 一房 380呎",rooms:1,sqft:380,balcony:true},
-{id:"hos-2",name:"居屋兩房",sub:"九龍 · 兩房 480呎",rooms:2,sqft:480,balcony:true},
-{id:"priv-2",name:"私樓兩房",sub:"將軍澳 · 兩房 520呎",rooms:2,sqft:520,balcony:true},
-{id:"priv-3",name:"私樓三房",sub:"大圍 · 三房 720呎",rooms:3,sqft:720,balcony:true},
-{id:"priv-1",name:"私樓一房",sub:"黃竹坑 · 一房 360呎",rooms:1,sqft:360,balcony:false},
-{id:"big-3",name:"海景三房",sub:"港島 · 三房 900呎",rooms:3,sqft:900,balcony:true}];
+{id:"hkhs",name:"房協資助出售房屋",org:"香港房屋協會",status:"申請中",hot:1,deadline:"2027-01-07T19:00:00+08:00",deadlineLabel:"2027年1月7日晚上7時截止",fee:"申請費 HK$350",note:"「翱然」+「灝然」合共 3,202 伙，市值約七折，抽籤揀樓。",summary:"啟德「翱然」1,800 伙同安達臣道「灝然」1,402 伙，一房至三房，每戶有露台。綠表申請者入息資產不限；白表跟白表上限。",dates:["2026年12月18日下午2時開始申請","2027年1月7日晚上7時截止","預計 2027 年第一季抽籤"],limits:"白表：一人入息 HK$30,000／資產 HK$615,000；二人或以上入息 HK$60,000／資產 HK$1,230,000。綠表不限。",elig:"年滿 18 歲、居港滿 7 年；白表申請者及家庭成員喺香港冇物業。",steps:["揀翱然定灝然（可以兩個都申請，表格分開）","網上或紙本遞交申請表，交 HK$350","抽籤後按次序揀樓","簽臨時買賣合約、辦按揭"],docs:["身份證副本","入息證明（糧單／稅單）","資產證明（銀行月結單）","住址證明","家庭成員關係證明（如適用）"],url:"https://hemmasky.hkhs.com",applyLabel:"立即申請",sourceLabel:"房協翱然官方網站"},
+{id:"prh",name:"公屋",org:"香港房屋委員會",status:"長期接受申請",fee:"免費",note:"公共租住房屋，全年接受申請；非長者一人行配額及計分制。",summary:"輪候時間長，宜早申請霸位。一人申請者要等配額及計分，家庭申請一般快啲。",dates:["全年接受申請","入息資產上限每年檢討"],limits:"2026/27 參考：一人入息 HK$13,230／資產 HK$295,000，人數愈多上限愈高（見詳情表）。",elig:"年滿 18 歲、居港滿 7 年（家庭申請須半數成員居港滿 7 年）、入息資產唔超上限、冇物業。",steps:["填申請表（網上／紙本）","房委會登記編號","輪候到你時詳細審查","編配單位、簽租約"],docs:["身份證副本","入息證明","資產證明","住址證明","家庭成員證明（如適用）"],url:"https://www.housingauthority.gov.hk/tc/flat-application/application-guide/index.html",applyLabel:"立即申請",sourceLabel:"房委會申請須知"},
+{id:"efas",name:"特快公屋",org:"香港房屋委員會",status:"即將公布",fee:"免費",note:"特快公屋編配計劃：接受較不受歡迎單位，換取快啲上樓。下一期預計 2027 年中。",summary:"只俾已經申請咗公屋、輪候緊嘅人參加；揀咗特快單位就唔可以再揀。",dates:["下一期預計 2027 年中公布"],limits:"跟公屋入息資產上限。",elig:"已經遞交公屋申請並獲登記，輪候緊。",steps:["先申請公屋攞登記編號","特快計劃公布時報名","按次序揀單位","審查後簽租約"],docs:["公屋申請登記編號","身份證副本","入息資產證明","住址證明"],url:"https://www.housingauthority.gov.hk/tc/flat-application/index.html",applyLabel:"官方申請資訊",sourceLabel:"房委會申請專頁"},
+{id:"hos",name:"居屋",org:"香港房屋委員會",status:"已截止",fee:"申請費 HK$350（綠白表合併 HK$650）",note:"居屋 2025 已售罄，2026年7月10日已抽籤；等下一期公布。",summary:"折扣價買新居屋，綠表／白表抽籤，轉售有限制。",dates:["居屋 2025：2026年7月10日抽籤（已完）","下一期：待公布"],limits:"白表：一人入息 HK$30,000／資產 HK$615,000；二人或以上 HK$60,000／HK$1,230,000。綠表不限。",elig:"年滿 18 歲、居港滿 7 年；白表冇物業。40 歲以下白表有額外抽籤機會安排（以公布為準）。",steps:["公布時遞交申請表交費","抽籤定揀樓次序","揀樓簽約","辦按揭入伙"],docs:["身份證副本","入息證明","資產證明","住址證明","綠表證明（如適用）"],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html",applyLabel:"官方申請資訊",sourceLabel:"房委會居屋專頁"},
+{id:"wsm",name:"白居二",org:"香港房屋委員會",status:"已截止",fee:"申請費 HK$300，批准證明書 HK$900",note:"白表免補地價買二手居屋／綠置居；配額 7,000 個，包括 2,000 個青年配額。",summary:"攞到批准證明書後，自己喺第二市場搵二手居屋，唔使補地價。",dates:["上一期已截止","下一期：待公布"],limits:"白表上限：一人 HK$30,000／HK$615,000；二人或以上 HK$60,000／HK$1,230,000。",elig:"白表資格、居港滿 7 年、冇物業；青年配額俾 40 歲以下申請者。",steps:["遞交申請抽配額","攞批准證明書（HK$900）","喺第二市場搵樓簽約","辦按揭完成交易"],docs:["身份證副本","入息證明","資產證明","住址證明","批准證明書（抽中後）"],url:"https://www.housingauthority.gov.hk/tc/home-ownership/white-form-secondary-market/index.html",applyLabel:"官方申請資訊",sourceLabel:"白居二專頁"},
+{id:"starter",name:"首置",org:"市區重建局／政府",status:"即將公布",fee:"以公布為準",note:"首置上車盤俾夾心階層首次置業；留意「煥然懿居」貨尾等重推消息。",summary:"入息要高過白表上限、但唔超首置上限，先係目標群；從未擁有物業。",dates:["重推安排：待公布"],limits:"一人入息 HK$31,001–40,300／資產 HK$956,000；二人或以上 HK$62,001–80,600／HK$1,911,000。",elig:"首次置業、從未擁有香港物業、居港滿 7 年、入息喺指定範圍內。",steps:["公布時遞交申請","抽籤揀樓","簽約辦按揭"],docs:["身份證副本","入息證明","資產證明","從未置業聲明"],url:"https://www.ura.org.hk/tc",applyLabel:"官方申請資訊",sourceLabel:"市建局官方網站"},
+{id:"psps",name:"樂建居",org:"香港房屋協會",status:"待公布",fee:"以公布為準",note:"房協樂建居資助出售房屋，項目包括東涌第122區同柴灣祥民道，詳情待公布。",summary:"俾夾心階層多一個資助上車選擇，資格參考居屋白表上限。",dates:["申請日期：待公布"],limits:"參考白表上限：一人 HK$30,000／HK$615,000；二人或以上 HK$60,000／HK$1,230,000。",elig:"居港滿 7 年、冇物業，入息資產唔超參考上限。",steps:["等房協公布申請詳情","遞交申請抽籤","揀樓簽約"],docs:["身份證副本","入息證明","資產證明","住址證明"],url:"https://www.hkhs.com/tc",applyLabel:"尚未開放申請",sourceLabel:"房協官方網站"}];
+const PROJECTS=[
+{id:"hemma-sky",name:"翱然",en:"HEMMA SKY",scheme:"房協",district:"啟德",address:"啟德沐禮街3號（第2B區1號用地）",mtr:"啟德站／宋皇臺站",price:"377.4萬 – 1,098.3萬",size:"328–657 呎",units:"1,800 伙",keyDate:"預計關鍵日期 2027年12月31日",blurb:"房協喺啟德最大嘅資助出售項目，兩座43層，一房至三房，每戶有露台，市值約七折。",lat:22.322,lng:114.203,units2:[["一房 H單位",333,1],["兩房開放廚 F單位",504,2],["兩房梗廚 G單位",516,2],["三房一套 B單位",648,3]],url:"https://hemmasky.hkhs.com"},
+{id:"hemma-sapphire",name:"灝然",en:"HEMMA SAPPHIRE",scheme:"房協",district:"安達臣道（觀塘）",address:"安達臣道石礦場用地",mtr:"秀茂坪／安達站（規劃）",price:"261.6萬 – 739.7萬",size:"302–703 呎",units:"1,402 伙",keyDate:"申請至 2027年1月7日晚上7時",blurb:"安達臣道新發展區，入場價較低，設兩房交樓標準示範單位。",lat:22.322,lng:114.226,units2:[["一房",330,1],["兩房開放廚",450,2],["兩房梗廚",510,2],["三房一套",650,3]],url:"https://hemmasapphire.hkhs.com"},
+{id:"kai-yeung",name:"啟陽苑",en:"KAI YEUNG COURT",scheme:"居屋2025",district:"啟德",address:"啟德發展區",mtr:"啟德站",price:"219萬 – 480萬",size:"約 300–600 呎",units:"居屋2025項目",keyDate:"2026年7月10日已抽籤",blurb:"啟德居屋，位置方便，已經抽籤售罄。",lat:22.326,lng:114.200,units2:[["小型單位",320,1],["中型單位",450,2],["大型單位",600,3]],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html"},
+{id:"yu-fung",name:"裕豐苑",en:"YU FUNG COURT",scheme:"居屋2025",district:"東涌",address:"東涌新市鎮擴展區",mtr:"東涌站（接駁）",price:"150萬 – 340萬",size:"約 300–600 呎",units:"居屋2025項目",keyDate:"2026年7月10日已抽籤",blurb:"東涌新發展區居屋，入場價較低。",lat:22.289,lng:113.945,units2:[["小型單位",320,1],["中型單位",450,2],["大型單位",600,3]],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html"},
+{id:"ying-fai",name:"影輝苑",en:"YING FAI COURT",scheme:"居屋2025",district:"將軍澳",address:"將軍澳",mtr:"寶琳站／坑口站",price:"168萬 – 423萬",size:"約 300–600 呎",units:"居屋2025項目",keyDate:"2026年7月10日已抽籤",blurb:"將軍澳居屋，社區配套成熟。",lat:22.318,lng:114.258,units2:[["小型單位",320,1],["中型單位",450,2],["大型單位",600,3]],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html"},
+{id:"wui-hei",name:"匯熙苑",en:"WUI HEI COURT",scheme:"居屋2025",district:"錦田",address:"錦田南",mtr:"錦上路站",price:"180萬 – 345萬",size:"約 300–600 呎",units:"居屋2025項目",keyDate:"2026年7月10日已抽籤",blurb:"錦田居屋，近錦上路站同北環綫規劃。",lat:22.442,lng:114.065,units2:[["小型單位",320,1],["中型單位",450,2],["大型單位",600,3]],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html"},
+{id:"long-fung",name:"朗風苑",en:"LONG FUNG COURT",scheme:"居屋2025",district:"屏山",address:"元朗屏山",mtr:"天水圍站／屏山站",price:"169萬 – 339萬",size:"約 300–600 呎",units:"居屋2025項目",keyDate:"2026年7月10日已抽籤",blurb:"屏山居屋，近西鐵綫。",lat:22.456,lng:114.010,units2:[["小型單位",320,1],["中型單位",450,2],["大型單位",600,3]],url:"https://www.housingauthority.gov.hk/tc/home-ownership/index.html"}];
 
-/* ---------- profile & verdicts ---------- */
-let profile=store.get("profile",{income:"",assets:"",size:1,age:"",years:7,own:false,prh:false,district:"新界"});
+/* ===== private: 18 developments + 10 estates = 28 (Space) ===== */
+const PRIVATE=[
+{name:"海瑅灣",sub:"日出康城13期",district:"將軍澳",region:"新界",status:"預售中",year:2027,dev:"信和置業等",units:"約 2,000 伙",size:"開放式至三房",ppsf:0,mtr:"康城站",lat:22.305,lng:114.263,note:"日出康城最後期數之一，近海濱長廊。"},
+{name:"SIERRA SEA",sub:"西沙",district:"西沙",region:"新界",status:"預售中",year:2027,dev:"新鴻基地產",units:"約 9,700 伙（全期）",size:"一房至四房",ppsf:0,mtr:"烏溪沙站（接駁）",lat:22.427,lng:114.235,note:"西沙大型綜合發展，分期推出。"},
+{name:"啟德海灣2期",sub:"啟德",district:"啟德",region:"九龍",status:"即將落成",year:2026,dev:"嘉華國際等",units:"約 1,000 伙",size:"開放式至三房",ppsf:0,mtr:"啟德站",lat:22.320,lng:114.207,note:"啟德跑道區，望維港。"},
+{name:"花語海",sub:"屯門",district:"屯門",region:"新界",status:"預售中",year:2026,dev:"華懋集團",units:"約 1,200 伙",size:"開放式至三房",ppsf:0,mtr:"屯門站",lat:22.378,lng:113.973,note:"屯門南大型屋苑。"},
+{name:"擎海",sub:"屯門",district:"屯門",region:"新界",status:"興建中",year:2027,dev:"新鴻基地產",units:"約 800 伙",size:"一房至三房",ppsf:0,mtr:"屯門站",lat:22.392,lng:113.975,note:"屯門站上蓋發展。"},
+{name:"DEEP WATER SOUTH",sub:"港島南岸6期",district:"黃竹坑",region:"港島",status:"預售中",year:2027,dev:"會德豐地產等",units:"約 600 伙",size:"兩房至四房",ppsf:0,mtr:"黃竹坑站",lat:22.247,lng:114.168,note:"港島南岸站上蓋，近海洋公園。"},
+{name:"One Centric",sub:"半山",district:"半山",region:"港島",status:"興建中",year:2028,dev:"未公佈",units:"未公佈",size:"未公佈",ppsf:0,mtr:"西營盤站",lat:22.281,lng:114.152,note:"半山新盤，資料以發展商公布為準。"},
+{name:"PARK SILICON",sub:"元朗",district:"元朗",region:"新界",status:"興建中",year:2028,dev:"未公佈",units:"未公佈",size:"未公佈",ppsf:0,mtr:"元朗站",lat:22.456,lng:114.025,note:"元朗新發展，資料以發展商公布為準。"},
+{name:"形瑨 Lime SPARK",sub:"紅磡",district:"紅磡",region:"九龍",status:"興建中",year:2027,dev:"新鴻基地產",units:"約 460 伙",size:"開放式至兩房",ppsf:0,mtr:"土瓜灣站",lat:22.315,lng:114.189,note:"紅磡／土瓜灣重建項目。"},
+{name:"瑅海 ONE MARINA",sub:"油塘",district:"油塘",region:"九龍",status:"興建中",year:2027,dev:"未公佈",units:"未公佈",size:"未公佈",ppsf:0,mtr:"油塘站",lat:22.298,lng:114.237,note:"油塘海濱新盤。"},
+{name:"叡璟II THE STERLING",sub:"何文田",district:"何文田",region:"九龍",status:"興建中",year:2028,dev:"未公佈",units:"未公佈",size:"未公佈",ppsf:0,mtr:"何文田站",lat:22.318,lng:114.181,note:"何文田豪宅地段大型屋苑。"},
+{name:"YOHO SEASONS",sub:"元朗",district:"元朗",region:"新界",status:"興建中",year:2027,dev:"新鴻基地產",units:"約 1,000 伙",size:"一房至三房",ppsf:0,mtr:"元朗站",lat:22.444,lng:114.035,note:"YOHO 系列新一期。"},
+{name:"皇都 State Pavilia",sub:"北角",district:"北角",region:"港島",status:"興建中",year:2027,dev:"新世界發展",units:"約 390 伙",size:"開放式至三房",ppsf:0,mtr:"北角站",lat:22.292,lng:114.198,note:"北角皇都戲院原址重建。"},
+{name:"滶晨",sub:"港島南岸5期",district:"黃竹坑",region:"港島",status:"即將落成",year:2026,dev:"新鴻基地產等",units:"約 820 伙",size:"兩房至四房",ppsf:0,mtr:"黃竹坑站",lat:22.245,lng:114.166,note:"港島南岸五期。"},
+{name:"天璽天",sub:"啟德",district:"啟德",region:"九龍",status:"即將落成",year:2026,dev:"新鴻基地產",units:"約 900 伙",size:"開放式至三房",ppsf:0,mtr:"啟德站",lat:22.324,lng:114.196,note:"啟德站上蓋，AIRSIDE 旁。"},
+{name:"維港雙鑽",sub:"啟德",district:"啟德",region:"九龍",status:"興建中",year:2027,dev:"中國海外",units:"約 700 伙",size:"一房至三房",ppsf:0,mtr:"啟德站",lat:22.318,lng:114.201,note:"啟德跑道區海景屋苑。"},
+{name:"朗賢峯 ONMANTIN",sub:"何文田",district:"何文田",region:"九龍",status:"即將落成",year:2026,dev:"鷹君／港鐵",units:"約 990 伙",size:"一房至三房",ppsf:0,mtr:"何文田站",lat:22.316,lng:114.177,note:"何文田站上蓋。"},
+{name:"YOHO West",sub:"天水圍",district:"天水圍",region:"新界",status:"即將落成",year:2026,dev:"新鴻基地產",units:"約 1,400 伙",size:"開放式至三房",ppsf:0,mtr:"天榮站",lat:22.457,lng:114.005,note:"天水圍西鐵綫旁大型屋苑。"},
+{name:"海之戀",sub:"荃灣西",district:"荃灣",region:"新界",status:"已落成入伙",year:2018,dev:"長實",units:"約 970 伙",size:"兩房至四房",ppsf:20038,mtr:"荃灣西站",lat:22.366,lng:114.110,note:"荃灣西海濱，站上蓋商場。"},
+{name:"名城",sub:"大圍",district:"大圍",region:"新界",status:"已落成入伙",year:2012,dev:"長實／港鐵",units:"約 4,300 伙",size:"兩房至四房",ppsf:17221,mtr:"大圍站",lat:22.372,lng:114.178,note:"大圍站上蓋大型屋苑。"},
+{name:"太古城",sub:"鰂魚涌",district:"鰂魚涌",region:"港島",status:"已落成入伙",year:1980,dev:"太古地產",units:"約 12,600 伙",size:"兩房至四房",ppsf:15969,mtr:"太古站",lat:22.285,lng:114.218,note:"港島東大型屋苑，配套成熟。"},
+{name:"海怡半島",sub:"鴨脷洲",district:"鴨脷洲",region:"港島",status:"已落成入伙",year:1995,dev:"和黃／港燈",units:"約 9,800 伙",size:"兩房至三房",ppsf:15031,mtr:"海怡半島站",lat:22.242,lng:114.152,note:"南區大型屋苑，近海濱。"},
+{name:"黃埔花園",sub:"紅磡",district:"紅磡",region:"九龍",status:"已落成入伙",year:1990,dev:"和黃",units:"約 10,400 伙",size:"兩房至三房",ppsf:13459,mtr:"黃埔站",lat:22.303,lng:114.191,note:"紅磡大型屋苑，商場食肆齊全。"},
+{name:"沙田第一城",sub:"沙田",district:"沙田",region:"新界",status:"已落成入伙",year:1985,dev:"恒基等",units:"約 10,600 伙",size:"兩房至三房",ppsf:13400,mtr:"第一城站",lat:22.385,lng:114.205,note:"沙田河畔大型屋苑。"},
+{name:"新都城",sub:"將軍澳",district:"將軍澳",region:"新界",status:"已落成入伙",year:2000,dev:"恒基等",units:"約 6,800 伙",size:"兩房至三房",ppsf:13260,mtr:"寶琳站",lat:22.322,lng:114.255,note:"寶琳站上蓋，商場連接。"},
+{name:"康怡花園",sub:"鰂魚涌",district:"鰂魚涌",region:"港島",status:"已落成入伙",year:1987,dev:"太古地產",units:"約 6,700 伙",size:"兩房至三房",ppsf:12828,mtr:"太古站",lat:22.282,lng:114.214,note:"太古城旁，呎價較相宜。"},
+{name:"麗港城",sub:"藍田",district:"藍田",region:"九龍",status:"已落成入伙",year:1992,dev:"長實",units:"約 8,100 伙",size:"兩房至三房",ppsf:11784,mtr:"藍田站",lat:22.307,lng:114.233,note:"九龍東大型屋苑，近觀塘海濱。"},
+{name:"嘉湖山莊",sub:"天水圍",district:"天水圍",region:"新界",status:"已落成入伙",year:1993,dev:"長實",units:"約 15,900 伙",size:"兩房至三房",ppsf:8388,mtr:"天水圍站",lat:22.461,lng:114.003,note:"全港最大型屋苑之一，入場呎價最低。"}];
+/* ===== flats: 35 (23 subsidised + 10 private + 2 generic) ===== */
+const FLATS=[];
+[["翱然一房","啟德 · H單位 333呎",1,333,"資助","官方平面圖"],["翱然兩房開放廚","啟德 · F單位 504呎",2,504,"資助","官方平面圖"],["翱然兩房梗廚","啟德 · G單位 516呎",2,516,"資助","官方平面圖"],["翱然三房一套","啟德 · B單位 648呎",3,648,"資助","官方平面圖"],
+["灝然一房","安達臣道 · 330呎",1,330,"資助","示意圖"],["灝然兩房開放廚","安達臣道 · 450呎",2,450,"資助","示意圖"],["灝然兩房梗廚","安達臣道 · 510呎",2,510,"資助","示意圖"],["灝然三房一套","安達臣道 · 650呎",3,650,"資助","示意圖"],
+["啟陽苑小型","啟德 · 320呎",1,320,"資助","示意圖"],["啟陽苑中型","啟德 · 450呎",2,450,"資助","示意圖"],["啟陽苑大型","啟德 · 600呎",3,600,"資助","示意圖"],
+["裕豐苑小型","東涌 · 320呎",1,320,"資助","示意圖"],["裕豐苑中型","東涌 · 450呎",2,450,"資助","示意圖"],["裕豐苑大型","東涌 · 600呎",3,600,"資助","示意圖"],
+["影輝苑小型","將軍澳 · 320呎",1,320,"資助","示意圖"],["影輝苑中型","將軍澳 · 450呎",2,450,"資助","示意圖"],["影輝苑大型","將軍澳 · 600呎",3,600,"資助","示意圖"],
+["匯熙苑小型","錦田 · 320呎",1,320,"資助","示意圖"],["匯熙苑中型","錦田 · 450呎",2,450,"資助","示意圖"],["匯熙苑大型","錦田 · 600呎",3,600,"資助","示意圖"],
+["朗風苑小型","屏山 · 320呎",1,320,"資助","示意圖"],["朗風苑中型","屏山 · 450呎",2,450,"資助","示意圖"],["朗風苑大型","屏山 · 600呎",3,600,"資助","示意圖"],
+["啟德海灣2期開放式","啟德 · 260呎",0,260,"私樓","示意圖"],["擎海一房","屯門 · 330呎",1,330,"私樓","示意圖"],["One Centric一房","半山 · 350呎",1,350,"私樓","示意圖"],
+["海瑅灣兩房","將軍澳 · 500呎",2,500,"私樓","示意圖"],["SIERRA SEA兩房","西沙 · 520呎",2,520,"私樓","示意圖"],["花語海兩房","屯門 · 480呎",2,480,"私樓","示意圖"],
+["DEEP WATER SOUTH兩房","黃竹坑 · 550呎",2,550,"私樓","示意圖"],["PARK SILICON兩房","元朗 · 480呎",2,480,"私樓","示意圖"],
+["YOHO West三房","天水圍 · 700呎",3,700,"私樓","示意圖"],["天璽天三房","啟德 · 750呎",3,750,"私樓","示意圖"],
+["市區開放式示意","市區 · 220呎 · 無露台",0,220,"示意","示意圖"],["市區兩房示意","市區 · 450呎 · 無露台",2,450,"示意","示意圖"]
+].forEach((f,i)=>FLATS.push({id:"flat"+i,name:f[0],sub:f[1],rooms:f[2],sqft:f[3],kind:f[4],plan:f[5],balcony:!f[1].includes("無露台")}));
+/* ===== profile / verdicts / watch / checklist ===== */
+let profile=store.get("profile2",null);
+let watch=store.get("watch",{}), checklist=store.get("checklist",{});
+function profileComplete(p){return p&&["householdSize","age","yearsInHk","monthlyIncome","assets","propertyStatus","isPrhTenant","hasPrhApplication"].every(k=>p[k]!==undefined&&p[k]!=="")}
 function verdict(s){
-  const inc=+profile.income, ast=+profile.assets;
-  if(!inc&&!ast) return {k:"maybe",t:"?",why:"填咗「我的」入面嘅入息同資產，先知你符唔符合"};
-  const iLim=profile.size>1?s.income2:s.income1, aLim=profile.size>1?s.asset2:s.asset1;
-  if(profile.own && s.id!=="prh") return {k:"no",t:"✗",why:"你已經有物業，資助出售計劃一般唔合資格"};
-  if(inc>iLim) return {k:"no",t:"✗",why:"入息高過參考上限 HK$"+iLim.toLocaleString()};
-  if(ast>aLim) return {k:"no",t:"✗",why:"資產高過參考上限 HK$"+aLim.toLocaleString()};
-  return {k:"yes",t:"✓",why:"入息同資產都喺參考上限之內，可以申請（以官方審核為準）"};
+ if(!profileComplete(profile))return{k:"maybe",t:"?",label:"須再核對",why:"填咗「我的」個人檔案，先知你符唔符合"};
+ const p=profile,inc=+p.monthlyIncome,ast=+p.assets,size=Math.min(10,+p.householdSize||1);
+ if(+p.age<18)return{k:"no",t:"✗",label:"未符合",why:"申請人要年滿 18 歲"};
+ if(+p.yearsInHk<7)return{k:"no",t:"✗",label:"未符合",why:"一般要居港滿 7 年"};
+ if((s.id==="prh"||s.id==="efas")&&p.hasPrhApplication==="yes")return{k:"applied",t:"✓",label:"已申請輪候中",why:"你已經申請咗公屋，輪候緊"};
+ if(s.id==="efas"&&p.hasPrhApplication!=="yes")return{k:"maybe",t:"?",label:"須再核對",why:"特快公屋要先申請公屋攞登記編號"};
+ if(p.propertyStatus==="current"&&s.id!=="prh")return{k:"no",t:"✗",label:"未符合",why:"你而家有物業，資助出售計劃一般唔合資格"};
+ if(p.propertyStatus==="past"&&s.id==="starter")return{k:"no",t:"✗",label:"未符合",why:"首置要從未擁有物業"};
+ let iLim,aLim,band=null;
+ if(s.id==="prh"||s.id==="efas"){const l=PRH_LIM[size-1];iLim=l[0];aLim=l[1]}
+ else if(s.id==="starter"){band=size>1?[62001,80600,1911000]:[31001,40300,956000];iLim=band[1];aLim=band[2];
+   if(inc<band[0])return{k:"maybe",t:"?",label:"須再核對",why:"入息低過首置下限 "+money(band[0])+"，可能更適合居屋／房協"}}
+ else{if(p.isPrhTenant==="yes"&&(s.id==="hkhs"||s.id==="hos"))return{k:"yes",t:"✓",label:"可以申請",why:"綠表申請者入息資產不限（以官方審核為準）"};
+   iLim=size>1?WHITE.i2:WHITE.i1;aLim=size>1?WHITE.a2:WHITE.a1}
+ if(inc>iLim)return{k:"no",t:"✗",label:"未符合",why:"入息高過上限 "+money(iLim)};
+ if(ast>aLim)return{k:"no",t:"✗",label:"未符合",why:"資產高過上限 "+money(aLim)};
+ return{k:"yes",t:"✓",label:"可以申請",why:"入息同資產都喺上限之內（以官方審核為準）"};
 }
+function verdictBadge(s){const v=verdict(s);return `<span class="badge ${v.k==="yes"||v.k==="applied"?"":v.k==="no"?"hot":"grey"}">${v.t} ${v.label}</span>`}
+function toggleWatch(id){if(watch[id])delete watch[id];else watch[id]={remindDays:7};store.set("watch",watch);renderAll()}
+function heartBtn(id){return `<button class="heart ${watch[id]?"on":""}" aria-label="關注" onclick="event.stopPropagation();toggleWatch('${id}')">${watch[id]?"♥":"♡"}</button>`}
+function countdownParts(){const end=new Date("2027-01-07T19:00:00+08:00"),d=Math.max(0,end-Date.now());
+ return [Math.floor(d/864e5),Math.floor(d/36e5)%24,Math.floor(d/6e4)%60,Math.floor(d/1e3)%60]}
 
-/* ---------- tabs ---------- */
+/* ===== tabs (6, like Space) ===== */
 const TABS=[["home","首頁","M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
 ["schemes","資助計劃","M5 3h14v18l-7-4-7 4z"],
 ["private","私樓","M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h4v12M2 21h20"],
+["projects","樓盤","M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"],
 ["play","玩到當買左","M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.4 12 21 12 21z"],
 ["me","我的","M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"]];
 let curTab="home";
-function renderTabs(){
-  $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${curTab===t[0]?'on':''}"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join("");
-  $$("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
-}
-function go(tab){
-  curTab=tab;
-  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+tab));
-  renderTabs(); window.scrollTo(0,0);
-  if(tab==="private") initMap();
-  if(tab==="play") startPlay(); else stopPlay();
-}
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${curTab===t[0]?"on":""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join("");
+ $$("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
+function go(tab){curTab=tab;closeOverlaySilent();$$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+tab));renderTabs();window.scrollTo(0,0);
+ if(tab==="private")initMap();if(tab==="projects")initProjMap();if(tab==="play")startPlay();else stopPlay()}
+function closeOverlaySilent(){$("#overlay").innerHTML=""}
 
-/* ---------- home ---------- */
+/* ===== home ===== */
+function schemeCard(s){const v=verdict(s);return `<article class="post">
+ <div class="ph"><span class="avatar-dot">${s.name[0]}</span><div style="flex:1"><b>${s.name}</b><small>${s.org} · ${s.status}</small></div>${heartBtn(s.id)}</div>
+ <div class="giant">${s.name[0]}<span class="seal" style="margin-left:14px">${s.status==="申請中"?"申請中":s.status.slice(0,2)}</span></div>
+ <div class="body"><span class="badge ${s.hot?"hot":""}">${s.status}</span> ${verdictBadge(s)}
+ <h2>${s.note}</h2><p>${v.why}</p></div>
+ <button class="btn" onclick="schemeDetail('${s.id}')">${s.applyLabel}</button>
+ <button class="btn ghost" onclick="schemeDetail('${s.id}')">詳情</button></article>`}
 function renderHome(){
-  const stories=[["房協","schemes"],["居屋","schemes"],["私樓地圖","private"],["玩到當買左","play"],["我的資格","me"]];
-  $("#view-home").innerHTML=`
-  <div class="stories">${stories.map(s=>`<button class="story" onclick="go('${s[1]}')"><span class="ring"><i>${s[0][0]}</i></span><small>${s[0]}</small></button>`).join("")}</div>
-  <article class="post">
-    <div class="ph"><span class="avatar-dot">房</span><div><b>房協「翱然／灝然」</b><small>資助出售房屋 · 申請中</small></div></div>
-    <img class="hero" src="${window.HARBOUR}" alt="維多利亞港航拍">
-    <div class="body"><span class="badge hot">2027年1月7日晚上7時截止</span>
-    <h2>啟德翱然、粉嶺灝然，抽籤申請進行中</h2>
-    <p>唔知自己符唔符合資格？填一次個人檔案，七個資助計劃即刻俾你 ✓／✗。</p></div>
-    <button class="btn" onclick="go('schemes')">睇資助計劃</button>
-    <button class="btn ghost" onclick="go('play')">入去玩到當買左</button>
-  </article>
-  <article class="post">
-    <div class="ph"><span class="avatar-dot">私</span><div><b>私樓發現地圖</b><small>大型屋苑 · 興建中／預售中／已落成</small></div></div>
-    <div class="body"><h2>買呢間，定等新嗰間？</h2>
-    <p>香港起緊咩樓、邊度有新屋苑、幾時落成 — 一張地圖睇晒，唔使經 agent。</p></div>
-    <button class="btn" onclick="go('private')">打開地圖</button>
-  </article>
-  <article class="post">
-    <div class="ph"><span class="avatar-dot">玩</span><div><b>玩到當買左</b><small>小夥伴入住示範單位</small></div></div>
-    <div class="body"><h2>香港樓太貴？玩住先。</h2>
-    <p>揀間屋，俾你隻小貓／倉鼠／小雞入去住：煮飯、瞓覺、沖涼、露台 BBQ，佢自己話事。</p></div>
-    <button class="btn" onclick="go('play')">開始玩</button>
-  </article>
-  <p class="note">Houseport 資料係 2026-12-27 嘅快照，唔會自動更新；申請前請以房委會／房協／政府官方公布為準。背景相片：維多利亞港（Wikimedia Commons）。</p>`;
+ const c=countdownParts();
+ const reminders=SCHEMES.filter(s=>watch[s.id]&&s.deadline&&(new Date(s.deadline)-Date.now())/864e5<=(watch[s.id].remindDays||7));
+ const tickCount=SCHEMES.filter(s=>["yes","applied"].includes(verdict(s).k)).length;
+ const cheapest=[...PRIVATE].filter(e=>e.ppsf).sort((a,b)=>a.ppsf-b.ppsf).slice(0,3);
+ $("#view-home").innerHTML=`
+ <div class="stories">
+  <button class="story" onclick="go('play')"><span class="ring"><i>玩</i></span><small>玩到當買左</small></button>
+  ${SCHEMES.map(s=>`<button class="story" onclick="schemeDetail('${s.id}')"><span class="ring"><i>${s.name[0]}</i></span><small>${s.name.replace("資助出售房屋","")}</small></button>`).join("")}
+ </div>
+ ${reminders.map(s=>`<div class="sec"><p>⏰ <b>${s.name}</b> 就嚟截止（${s.deadlineLabel}），你設定咗提早 ${watch[s.id].remindDays} 日提醒。</p></div>`).join("")}
+ <article class="post">
+  <div class="ph"><span class="avatar-dot">房</span><div><b>房協「翱然／灝然」</b><small>資助出售房屋 · 申請中</small></div></div>
+  <img class="hero" src="${window.HARBOUR}" alt="維多利亞港航拍">
+  <div class="body"><span class="badge hot">2027年1月7日晚上7時截止</span>
+  <h2>啟德翱然、粉嶺灝然，抽籤申請進行中</h2>
+  <div class="countdown" id="cd">${c.map((n,i)=>`<div><b>${n}</b><small>${["日","小時","分鐘","秒"][i]}</small></div>`).join("")}</div>
+  <p>唔知自己符唔符合資格？填一次個人檔案，七個資助計劃即刻俾你 ✓／✗。${profileComplete(profile)?`你而家有 <b>${tickCount} 個</b>計劃申請得。`:""}</p></div>
+  <button class="btn" onclick="go('schemes')">睇資助計劃</button>
+  <button class="btn ghost" onclick="go('me')">填個人檔案</button>
+ </article>
+ <article class="post"><div class="body"><h2>玩到當買左</h2>
+ <p>香港樓太貴？揀間屋，俾你隻薑貓／金倉鼠／白小雞入去住：煮飯、瞓覺、沖涼、露台 BBQ，佢自己話事。</p></div>
+ <button class="btn" onclick="go('play')">入去玩</button></article>
+ <div class="sec"><h2>資料更新</h2><p>資料截至 2026年12月27日。GitHub 版係靜態快照，唔會每日自動檢查官方網站；申請前請去官方頁面核對。</p>
+ <button class="btn ghost" style="margin:8px 0" onclick="updateLog()">睇更新日誌</button></div>
+ <div class="sec"><h2>全部計劃</h2></div>
+ ${SCHEMES.slice(0,4).map(schemeCard).join("")}
+ <div class="sec"><h2>私樓呎價最低三個大型屋苑</h2><p>二手參考呎價（2026-12-27 快照）</p></div>
+ ${cheapest.map(e=>`<button class="rowitem" onclick="estateDetail('${e.name}')"><span style="flex:1"><h3>${e.name}</h3><p>${e.district} · ${e.mtr}</p></span><b>HK$${e.ppsf.toLocaleString()}/呎</b></button>`).join("")}
+ <div class="sec"><h2>精選樓盤</h2></div>
+ ${PROJECTS.slice(0,2).map(p=>`<button class="rowitem" onclick="projectDetail('${p.id}')"><span style="flex:1"><h3>${p.name} ${p.en}</h3><p>${p.district} · ${p.price} · ${p.size} · ${p.units}</p></span></button>`).join("")}
+ <p class="note">Houseport v2 · 資料截至 2026年12月27日</p>`;
+ clearInterval(renderHome._t);renderHome._t=setInterval(()=>{const el=$("#cd");if(!el||curTab!=="home")return;
+  const c=countdownParts();el.innerHTML=c.map((n,i)=>`<div><b>${n}</b><small>${["日","小時","分鐘","秒"][i]}</small></div>`).join("")},1000);
 }
+function updateLog(){overlay(`<div class="sec"><h2>更新日誌</h2>
+ <p>2026年12月27日 — Houseport v2 上 GitHub：同 Muse 版一樣 6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型。</p>
+ <p>GitHub 版係靜態網站，冇每日自動更新；Muse 版先有每日官方來源檢查。申請前請核對官方公布。</p>
+ ${SCHEMES.map(s=>`<p><a href="${s.url}" target="_blank" rel="noopener">${s.name} — ${s.sourceLabel}</a></p>`).join("")}</div>`)}
 
-/* ---------- schemes ---------- */
+/* ===== schemes tab + detail ===== */
+let schemeFilter="全部";
 function renderSchemes(){
-  $("#view-schemes").innerHTML=`
-  <div class="sec"><h2>資助計劃</h2><p>七個計劃，一眼睇晒你邊啲申請得。✓ 可以申請 · ✗ 未符合 · ? 須再核對（上限為參考數字，以官方為準）。</p></div>
-  ${SCHEMES.map(s=>{const v=verdict(s);return `
-  <button class="rowitem" onclick="schemeDetail('${s.id}')">
-    <span class="verdict ${v.k}">${v.t}</span>
-    <span><h3>${s.name} <span class="badge ${s.hot?'hot':''}">${s.status}</span></h3>
-    <p>${s.desc}</p><p style="margin-top:4px">${v.why}</p></span>
-  </button>`}).join("")}
-  <p class="note">入息／資產上限為 2026-12-27 快照參考值，唔同家庭人數上限唔同；正式申請以官方審核為準。</p>`;
+ const list=SCHEMES.filter(s=>schemeFilter==="全部"||(schemeFilter==="接受申請中"?(s.status==="申請中"||s.status==="長期接受申請"):["yes","applied"].includes(verdict(s).k)));
+ $("#view-schemes").innerHTML=`<div class="sec"><h2>資助計劃</h2><p>七個計劃，一眼睇晒你邊啲申請得。✓ 可以申請 · ✗ 未符合 · ? 須再核對。</p></div>
+ <div class="chips">${["全部","接受申請中","我申請得"].map(f=>`<button class="chip ${schemeFilter===f?"on":""}" onclick="schemeFilter='${f}';renderSchemes()">${f}</button>`).join("")}</div>
+ ${list.length?list.map(schemeCard).join(""):`<p class="note">呢個篩選暫時冇計劃。${schemeFilter==="我申請得"?"填咗個人檔案先計到。":""}</p>`}`;
 }
-function schemeDetail(id){
-  const s=SCHEMES.find(x=>x.id===id), v=verdict(s);
-  dlg(s.name,`<span class="badge ${s.hot?'hot':''}">${s.status}</span><br><br>${s.desc}
-  ${s.deadline?`<br><br><b>${s.deadline}</b>`:""}
-  <br><br>參考上限：一人入息 HK$${s.income1.toLocaleString()}／資產 HK$${s.asset1.toLocaleString()}；二人或以上入息 HK$${s.income2.toLocaleString()}／資產 HK$${s.asset2.toLocaleString()}。
-  <br><br>${v.t} ${v.why}
-  <br><br><a href="${s.url}" target="_blank" rel="noopener">${s.urlLabel}（官方連結）</a>`);
-}
+function schemeDetail(id){const s=SCHEMES.find(x=>x.id===id),v=verdict(s);
+ overlay(`<article class="post"><div class="ph"><span class="avatar-dot">${s.name[0]}</span><div style="flex:1"><b>${s.name}</b><small>${s.org} · ${s.status}</small></div>${heartBtn(s.id)}</div>
+ <div class="giant">${s.name[0]}</div>
+ <div class="body"><span class="badge ${s.hot?"hot":""}">${s.status}</span> ${verdictBadge(s)}
+ <h2>${s.note}</h2><p>${s.summary}</p><p><b>你嘅資格：</b>${v.t} ${v.label} — ${v.why}</p>
+ <p><b>重要日期</b><br>${s.dates.join("<br>")}</p>
+ <p><b>費用</b>：${s.fee}</p><p><b>入息／資產上限</b><br>${s.limits}</p>
+ <p><b>資格</b><br>${s.elig}</p>
+ <p><b>申請步驟</b><br>${s.steps.map((x,i)=>(i+1)+". "+x).join("<br>")}</p></div>
+ <a class="btn" href="${s.url}" target="_blank" rel="noopener">${s.applyLabel}（${s.sourceLabel}）</a>
+ <button class="btn ghost" onclick="toggleWatch('${s.id}');schemeDetail('${s.id}')">${watch[s.id]?"取消關注":"關注呢個計劃"}</button>
+ <div class="sec"><h2 style="font-size:19px">文件清單</h2><p>剔咗會自動儲存喺呢部裝置。</p></div>
+ ${s.docs.map((d,i)=>{const k=s.id+":"+i;return `<label class="check"><input type="checkbox" ${checklist[k]?"checked":""} onchange="setCheck('${k}',this.checked)"> ${d}</label>`}).join("")}
+ <p class="note">上限同日期為 2026-12-27 快照，以官方審核同公布為準。</p></article>`)}
+function setCheck(k,on){checklist[k]=on;store.set("checklist",checklist);if(curTab==="me")renderMe()}
 
-/* ---------- private estates ---------- */
-let pFilter={region:"全部",status:"全部"}, cmpA=null, cmpB=null, map=null, markers=[];
+/* ===== projects tab ===== */
+let projFilter="全部",projMap=null;
+function renderProjects(){
+ const list=PROJECTS.filter(p=>projFilter==="全部"||p.scheme===projFilter);
+ $("#view-projects").innerHTML=`<div class="sec"><h2>樓盤</h2><p>資助出售樓盤：房協翱然／灝然，同居屋2025五個屋苑。</p></div>
+ <div class="chips">${["全部","房協","居屋2025"].map(f=>`<button class="chip ${projFilter===f?"on":""}" onclick="projFilter='${f}';renderProjects()">${f}</button>`).join("")}</div>
+ ${list.map(p=>`<article class="post"><div class="ph"><span class="avatar-dot">${p.name[0]}</span><div><b>${p.name} ${p.en}</b><small>${p.scheme} · ${p.district}</small></div></div>
+ <div class="giant">${p.name}</div>
+ <div class="body"><h2>${p.price}</h2><p>${p.size} · ${p.units} · ${p.mtr}<br>${p.keyDate}<br>${p.blurb}</p></div>
+ <button class="btn" onclick="projectDetail('${p.id}')">睇樓盤詳情</button></article>`).join("")}`;
+}
+function initProjMap(){const el=$("#projMap");if(!el||typeof L==="undefined")return;
+ const p=PROJECTS.find(x=>x.id===el.dataset.id);if(!p)return;
+ if(projMap){projMap.remove();projMap=null}
+ projMap=L.map(el,{scrollWheelZoom:false}).setView([p.lat,p.lng],15);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(projMap);
+ L.marker([p.lat,p.lng]).addTo(projMap).bindPopup(`<b>${p.name}</b><br>${p.address}`).openPopup();
+ setTimeout(()=>projMap&&projMap.invalidateSize(),60)}
+function projectDetail(id){const p=PROJECTS.find(x=>x.id===id);
+ const scheme=SCHEMES.find(s=>p.scheme==="房協"?s.id==="hkhs":s.id==="hos");
+ overlay(`<article class="post"><div class="ph"><span class="avatar-dot">${p.name[0]}</span><div><b>${p.name} ${p.en}</b><small>${p.scheme} · ${p.district}</small></div></div>
+ <div class="giant">${p.name}</div>
+ <div class="body"><h2>${p.price}</h2><p>${p.blurb}</p></div>
+ <div class="kv">
+ <div><small>地址</small>${p.address}</div><div><small>最近港鐵</small>${p.mtr}</div>
+ <div><small>實用面積</small>${p.size}</div><div><small>單位數目</small>${p.units}</div>
+ <div><small>售價</small>${p.price}</div><div><small>重要日期</small>${p.keyDate}</div></div>
+ <div class="body"><p>${verdictBadge(scheme)} ${verdict(scheme).why}</p></div>
+ <a class="btn" href="${p.url}" target="_blank" rel="noopener">${scheme.applyLabel}（官方網站）</a>
+ <div id="projMap" data-id="${p.id}" style="height:280px;margin:6px 0"></div>
+ <p class="note"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+" "+p.address)}" target="_blank" rel="noopener">喺 Google Maps 打開</a> · 地圖 © OpenStreetMap contributors</p>
+ <div class="sec"><h2 style="font-size:19px">戶型</h2><p>揀一個戶型，可以俾小夥伴入去住下先。${p.id==="hemma-sky"?"翱然平面圖參考房協官方家具平面圖（H/F/G/B單位），官方原圖喺房協網站；呢度顯示嘅係跟官方風格繪製嘅示意圖。":"平面圖為示意圖。"}</p></div>
+ ${p.units2.map((u,i)=>`<div class="sec"><b>${u[0]} · ${u[1]}呎</b></div>
+   ${planSVG({name:p.name+u[0],rooms:u[2],sqft:u[1],balcony:true},false)}
+   <button class="btn ghost" onclick="moveIntoProject('${p.name}','${u[0]}')">俾小夥伴入住呢個單位</button>`).join("")}
+ ${p.id==="hemma-sky"?`<div class="sec"><h2 style="font-size:19px">家具尺寸（房協官方表，節錄）</h2>
+ <p>客／飯廳：餐桌 915×410mm、沙發 1350×660mm、電視櫃 1615×340mm<br>睡房：床 2000×1500mm、衣櫃 1210×555mm、梳妝枱 1000×600mm<br>（以房協官方家具布局圖尺寸表為準）</p></div>`:""}
+ <p class="note"><a href="${p.url}" target="_blank" rel="noopener">售樓說明書／官方資料</a> · 資料截至 2026-12-27</p></article>`);
+ setTimeout(initProjMap,80)}
+function moveIntoProject(proj,unit){
+ const f=FLATS.find(x=>x.name.startsWith(proj))||FLATS[0];
+ play.house=f.id;store.set("house",f.id);go("play");setTimeout(()=>say("搬入"+proj+" "+unit+" 啦！"),400)}
+/* ===== private tab (28) ===== */
+let pFilter={region:"全部",status:"全部",year:"全部",band:"全部",q:"",mode:"map"},cmpA=null,cmpB=null,map=null;
+function privateList(){return PRIVATE.filter(e=>
+ (pFilter.region==="全部"||e.region===pFilter.region)&&
+ (pFilter.status==="全部"||e.status===pFilter.status)&&
+ (pFilter.year==="全部"||String(e.year)===pFilter.year)&&
+ (pFilter.band==="全部"||(pFilter.band==="未公佈"?!e.ppsf:e.ppsf&&e.ppsf<=+pFilter.band))&&
+ (!pFilter.q||(e.name+e.district+e.sub).toLowerCase().includes(pFilter.q.toLowerCase())))}
 function renderPrivate(){
-  const regions=["全部","港島","九龍","新界"], statuses=["全部","預售中","興建中","已落成入伙"];
-  const list=ESTATES.filter(e=>(pFilter.region==="全部"||e.region===pFilter.region)&&(pFilter.status==="全部"||e.status===pFilter.status));
-  $("#view-private").innerHTML=`
-  <div class="sec"><h2>私樓</h2><p>大型屋苑資訊發現，唔係買賣平台：冇放盤、冇 agent。知多啲，先決定買唔買、等唔等。</p></div>
-  <div class="chips">${regions.map(r=>`<button class="chip ${pFilter.region===r?'on':''}" onclick="pFilter.region='${r}';renderPrivate();initMap()">${r}</button>`).join("")}
-  ${statuses.map(r=>`<button class="chip ${pFilter.status===r?'on':''}" onclick="pFilter.status='${r}';renderPrivate();initMap()">${r}</button>`).join("")}</div>
-  <div id="map"></div>
-  ${list.map(e=>`<button class="rowitem" onclick="estateDetail('${e.name}')">
-    <span style="flex:1"><h3>${e.name} <span class="badge">${e.status}</span></h3>
-    <p>${e.district} · ${e.mtr} · 落成 ${e.done} · ${e.size}</p></span></button>`).join("")}
-  <div class="sec"><h2>落成時間線</h2><p>諗緊買唔買嗰陣，睇下嚟緊有咩新盤。</p></div>
-  <div class="timeline">${["2026","2027","2028"].map(y=>`<div class="yr">${y}</div>`+
-    ESTATES.filter(e=>e.done===y).map(e=>`<div class="ev"><b>${e.name}</b> <small>${e.district} · ${e.status}</small></div>`).join("")).join("")}</div>
-  <div class="sec"><h2>比較兩個屋苑</h2><p>喺上面撳屋苑可以加入比較。</p></div>
-  <div id="cmpBox">${cmpTable()}</div>
-  <p class="note">屋苑資料為 2026-12-27 快照；價格未有公開資料嘅會寫「未公佈」，唔會估。地圖 © OpenStreetMap contributors。</p>`;
+ const list=privateList();
+ const chipRow=(key,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip ${pFilter[key]===o?"on":""}" onclick="pFilter.${key}='${o}';renderPrivate();initMap()">${o==="12000"?"呎價 ≤1.2萬":o==="15000"?"呎價 ≤1.5萬":o}</button>`).join("")}</div>`;
+ $("#view-private").innerHTML=`<div class="sec"><h2>私樓</h2><p>大型屋苑資訊發現，唔係買賣平台：冇放盤、冇 agent。起緊咩、幾時落成、二手呎價幾多，一眼睇晒，先決定買唔買、等唔等。</p></div>
+ <input class="searchbar" placeholder="搜尋屋苑／地區" value="${pFilter.q}" oninput="pFilter.q=this.value;renderPrivateList()">
+ <div class="chips">${[["map","地圖"],["list","列表"]].map(m=>`<button class="chip ${pFilter.mode===m[0]?"on":""}" onclick="pFilter.mode='${m[0]}';renderPrivate();initMap()">${m[1]}</button>`).join("")}</div>
+ ${chipRow("region",["全部","港島","九龍","新界"])}
+ ${chipRow("status",["全部","興建中","預售中","即將落成","已落成入伙"])}
+ ${chipRow("year",["全部","2026","2027","2028","2029"])}
+ ${chipRow("band",["全部","12000","15000","未公佈"])}
+ ${pFilter.mode==="map"?`<div id="map" style="height:600px;max-height:70vh"></div>`:""}
+ <div class="sheet" id="privateList"></div>
+ <div class="sec"><h2>落成時間線 2026–2029</h2><p>諗緊買唔買嗰陣，睇下嚟緊有咩新盤。</p></div>
+ <div class="timeline">${[2026,2027,2028,2029].map(y=>`<div class="yr">${y}</div>`+
+   (PRIVATE.filter(e=>e.year===y).map(e=>`<div class="ev"><b>${e.name}</b> <small>${e.district} · ${e.status}</small></div>`).join("")||`<div class="ev"><small>暫時未有已公布落成嘅大型屋苑</small></div>`)).join("")}</div>
+ <div class="sec"><h2>比較兩個屋苑</h2><p>撳屋苑詳情入面嘅「加入比較」。</p></div>
+ <div id="cmpBox">${cmpTable()}</div>
+ <p class="note">共 ${PRIVATE.length} 個大型屋苑（18 個新盤＋10 個已落成）。資料為 2026-12-27 快照；未有公開呎價會寫「未公佈」，唔會估。地圖 © OpenStreetMap contributors。</p>`;
+ renderPrivateList();
 }
+function renderPrivateList(){const el=$("#privateList");if(!el)return;const list=privateList();
+ el.innerHTML=`<p class="note">顯示 ${list.length} 個屋苑</p>`+list.map(e=>`
+ <button class="rowitem" onclick="estateDetail('${e.name}')">
+ <span style="flex:1"><h3>${e.name} <span class="badge">${e.status}</span></h3>
+ <p>${e.district} · ${e.mtr} · ${e.year>=2026?"預計落成 "+e.year:"已落成"} · ${e.size}</p></span>
+ <b>${e.ppsf?"HK$"+e.ppsf.toLocaleString()+"/呎":"未公佈"}</b></button>`).join("")}
 function cmpTable(){
-  if(!cmpA||!cmpB) return `<p class="note">已揀：${cmpA?cmpA.name:"未揀"} ／ ${cmpB?cmpB.name:"未揀"}</p>`;
-  const rows=[["地區","district"],["狀態","status"],["落成","done"],["發展商","dev"],["單位數目","units"],["戶型","size"],["價錢","price"],["最近港鐵","mtr"]];
-  return `<table class="cmp"><tr><th></th><th>${cmpA.name}</th><th>${cmpB.name}</th></tr>
-  ${rows.map(r=>`<tr><td>${r[0]}</td><td>${cmpA[r[1]]}</td><td>${cmpB[r[1]]}</td></tr>`).join("")}</table>`;
-}
-function estateDetail(name){
-  const e=ESTATES.find(x=>x.name===name);
-  dlg(e.name,`<span class="badge">${e.status}</span><br><br>
-  ${e.district} · ${e.mtr}<br>發展商：${e.dev}<br>落成：${e.done}<br>單位：${e.units}<br>戶型：${e.size}<br>價錢：${e.price}
-  <br><br><button class="btn" style="margin:0" onclick="addCmp('${e.name}')">加入比較</button>
-  <button class="btn ghost" style="margin:0 0 0 8px" onclick="document.getElementById('dlg').close();go('play')">入去住下先</button>`);
-}
-function addCmp(name){
-  const e=ESTATES.find(x=>x.name===name);
-  if(!cmpA||cmpA.name===name) cmpA=e; else if(!cmpB||cmpB.name===name) cmpB=e; else {cmpA=cmpB;cmpB=e}
-  document.getElementById("dlg").close(); renderPrivate(); initMap();
-}
-function initMap(){
-  const el=$("#map"); if(!el||typeof L==="undefined") return;
-  if(map){map.remove();map=null}
-  map=L.map(el,{scrollWheelZoom:false}).setView([22.36,114.13],11);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
-  ESTATES.filter(e=>(pFilter.region==="全部"||e.region===pFilter.region)&&(pFilter.status==="全部"||e.status===pFilter.status))
-   .forEach(e=>{L.marker([e.lat,e.lng]).addTo(map).bindPopup(`<b>${e.name}</b><br>${e.district} · ${e.status}<br>落成 ${e.done}`)
-     .on("click",()=>{});});
-  setTimeout(()=>map&&map.invalidateSize(),60);
-}
+ if(!cmpA||!cmpB)return `<p class="note">已揀：${cmpA?cmpA.name:"未揀"} ／ ${cmpB?cmpB.name:"未揀"}</p>`;
+ const rows=[["地區","district"],["狀態","status"],["落成","year"],["發展商","dev"],["單位數目","units"],["戶型","size"],["最近港鐵","mtr"]];
+ return `<table class="cmp"><tr><th></th><th>${cmpA.name}</th><th>${cmpB.name}</th></tr>
+ ${rows.map(r=>`<tr><td>${r[0]}</td><td>${cmpA[r[1]]}</td><td>${cmpB[r[1]]}</td></tr>`).join("")}
+ <tr><td>二手呎價</td><td>${cmpA.ppsf?"HK$"+cmpA.ppsf.toLocaleString():"未公佈"}</td><td>${cmpB.ppsf?"HK$"+cmpB.ppsf.toLocaleString():"未公佈"}</td></tr></table>`}
+function estateDetail(name){const e=PRIVATE.find(x=>x.name===name);
+ const est=e.ppsf?e.ppsf*500:0, duty=est?Math.round(est*(est<=4000000?0.015:est<=6000000?0.03:0.045)):0;
+ overlay(`<article class="post"><div class="ph"><span class="avatar-dot">${e.name[0]}</span><div><b>${e.name}</b><small>${e.sub} · ${e.district}</small></div></div>
+ <div class="giant">${e.name.slice(0,4)}</div>
+ <div class="body"><span class="badge">${e.status}</span> <span class="badge grey">${e.region}</span>
+ <h2>${e.ppsf?"二手參考呎價 HK$"+e.ppsf.toLocaleString():"呎價未公佈"}</h2><p>${e.note}</p></div>
+ <div class="kv"><div><small>地區</small>${e.district}</div><div><small>最近港鐵</small>${e.mtr}</div>
+ <div><small>發展商</small>${e.dev}</div><div><small>落成</small>${e.year>=2026?"預計 "+e.year:e.year}</div>
+ <div><small>單位數目</small>${e.units}</div><div><small>戶型</small>${e.size}</div></div>
+ ${e.ppsf?`<div class="sec"><h2 style="font-size:19px">呎價走勢（示意）</h2></div>
+ <div class="bars">${[0.92,0.95,0.94,0.98,1].map(f=>`<i style="height:${Math.round(f*80)}px"></i>`).join("")}</div>
+ <p class="note">以現時參考呎價 HK$${e.ppsf.toLocaleString()} 為基準嘅示意走勢，唔係成交紀錄。</p>
+ <div class="sec"><h2 style="font-size:19px">買 500 呎大約幾錢</h2>
+ <p>樓價約 ${money(est)} · 印花稅估算約 ${money(duty)}（以稅務局稅階為準）· 按揭九成、30年、利率 3.5% 估算月供約 ${money(Math.round(est*0.9*0.00449))}</p></div>`:
+ `<p class="note">呢個新盤未有公開呎價，Houseport 唔會估價；請留意發展商價單。</p>`}
+ <div class="sec"><h2 style="font-size:19px">單位平面圖（示意圖）</h2></div>
+ ${planSVG({name:e.name,rooms:2,sqft:500,balcony:true},false)}
+ <button class="btn" onclick="addCmp('${e.name}')">加入比較</button>
+ <button class="btn ghost" onclick="closeOverlay();go('play')">入去住下先</button>
+ <p class="note">資料截至 2026-12-27，只供資訊參考，唔係買賣邀請。</p></article>`)}
+function addCmp(name){const e=PRIVATE.find(x=>x.name===name);
+ if(!cmpA||cmpA.name===name)cmpA=e;else if(!cmpB||cmpB.name===name)cmpB=e;else{cmpA=cmpB;cmpB=e}
+ closeOverlay();renderPrivate();initMap();
+ setTimeout(()=>{const el=$("#cmpBox");el&&el.scrollIntoView({behavior:"smooth"})},80)}
+function initMap(){const el=$("#map");if(!el||typeof L==="undefined")return;
+ if(map){map.remove();map=null}
+ map=L.map(el,{scrollWheelZoom:false}).setView([22.36,114.13],11);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+ privateList().forEach(e=>{
+  const icon=L.divIcon({className:"",html:`<div style="background:#16324a;color:#fff;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)">${e.ppsf?"$"+(e.ppsf/1000).toFixed(1)+"k":e.name}</div>`,iconSize:null});
+  L.marker([e.lat,e.lng],{icon}).addTo(map).on("click",()=>{map.setView([e.lat,e.lng],15);estateDetail(e.name)})});
+ setTimeout(()=>map&&map.invalidateSize(),60)}
 
-
-/* ---------- me / profile ---------- */
+/* ===== me tab ===== */
+let editingProfile=false;
 function renderMe(){
-  $("#view-me").innerHTML=`
-  <div class="sec"><h2>我的</h2><p>填一次，資助計劃即刻幫你計 ✓／✗。資料只存喺你部電話（localStorage），唔會上傳。</p></div>
-  <form class="profile" id="pform">
-    <label>每月入息（HK$）</label><input name="income" type="number" inputmode="numeric" value="${profile.income}" placeholder="例如 25000">
-    <label>總資產（HK$）</label><input name="assets" type="number" inputmode="numeric" value="${profile.assets}" placeholder="例如 400000">
-    <label>家庭人數</label><select name="size">${[1,2,3,4].map(n=>`<option ${profile.size==n?"selected":""} value="${n}">${n}${n===4?"+":""} 人</option>`).join("")}</select>
-    <label>年齡</label><input name="age" type="number" inputmode="numeric" value="${profile.age}">
-    <label>居港年期</label><input name="years" type="number" inputmode="numeric" value="${profile.years}">
-    <label>心儀地區</label><select name="district">${["港島","九龍","新界"].map(d=>`<option ${profile.district===d?"selected":""}>${d}</option>`).join("")}</select>
-    <label><input type="checkbox" name="own" ${profile.own?"checked":""} style="width:auto"> 我已經有物業</label>
-    <label><input type="checkbox" name="prh" ${profile.prh?"checked":""} style="width:auto"> 我而家住緊公屋</label>
-    <button class="btn" style="margin:18px 0" type="submit">儲存，睇我申請得邊啲</button>
-  </form>
-  <p class="note">Houseport v1 冇帳戶、冇後台：個人檔案、小夥伴同揀咗邊間屋都只存喺呢部裝置。之後可以加 Supabase 帳戶同步同真朋友邀請。</p>`;
-  $("#pform").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    profile={income:f.get("income"),assets:f.get("assets"),size:+f.get("size"),age:f.get("age"),years:f.get("years"),district:f.get("district"),own:!!f.get("own"),prh:!!f.get("prh")};
-    store.set("profile",profile); renderSchemes(); go("schemes");};
+ const p=profile||{householdSize:1,age:"",yearsInHk:7,monthlyIncome:"",assets:"",propertyStatus:"never",isPrhTenant:"no",hasPrhApplication:"no",prhApplicationDate:"",districtPreference:"不限"};
+ const dis=editingProfile?"":"disabled";
+ const totalDocs=SCHEMES.reduce((n,s)=>n+s.docs.length,0);
+ const doneDocs=Object.keys(checklist).filter(k=>checklist[k]).length;
+ $("#view-me").innerHTML=`<div class="sec"><h2>我的</h2><p>填一次，資助計劃即刻幫你計 ✓／✗。資料只存喺呢部裝置（localStorage），唔會上傳，冇帳戶。</p></div>
+ <form class="profile ${editingProfile?"":"locked"}" id="pform">
+  <label>家庭人數</label><select name="householdSize" ${dis}>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${+p.householdSize===n?"selected":""}>${n}${n===10?"+":""} 人</option>`).join("")}</select>
+  <label>年齡</label><input name="age" type="number" inputmode="numeric" value="${p.age}" ${dis} placeholder="例如 28">
+  <label>居港年期（年）</label><input name="yearsInHk" type="number" inputmode="numeric" value="${p.yearsInHk}" ${dis}>
+  <label>每月入息（HK$）</label><input name="monthlyIncome" type="number" inputmode="numeric" value="${p.monthlyIncome}" ${dis} placeholder="例如 25000">
+  <label>總資產（HK$）</label><input name="assets" type="number" inputmode="numeric" value="${p.assets}" ${dis} placeholder="例如 400000">
+  <label>物業狀況</label><select name="propertyStatus" ${dis}>
+   <option value="never" ${p.propertyStatus==="never"?"selected":""}>從未擁有物業</option>
+   <option value="current" ${p.propertyStatus==="current"?"selected":""}>而家有物業</option>
+   <option value="past" ${p.propertyStatus==="past"?"selected":""}>以前有，而家冇</option></select>
+  <label>係咪公屋住戶（綠表）</label><select name="isPrhTenant" ${dis}><option value="no" ${p.isPrhTenant==="no"?"selected":""}>唔係</option><option value="yes" ${p.isPrhTenant==="yes"?"selected":""}>係</option></select>
+  <label>申請咗公屋未</label><select name="hasPrhApplication" ${dis}><option value="no" ${p.hasPrhApplication==="no"?"selected":""}>未申請</option><option value="yes" ${p.hasPrhApplication==="yes"?"selected":""}>申請咗，輪候中</option></select>
+  <label>公屋申請日期（可選）</label><input name="prhApplicationDate" type="date" value="${p.prhApplicationDate||""}" ${dis}>
+  <label>心儀地區</label><select name="districtPreference" ${dis}>${["不限","港島","九龍東","九龍西","新界東","新界西","離島"].map(d=>`<option ${p.districtPreference===d?"selected":""}>${d}</option>`).join("")}</select>
+  ${editingProfile?`<button class="btn" style="margin:18px 0 6px" type="submit">儲存</button>
+   <button class="btn ghost" style="margin:6px 0" type="button" onclick="editingProfile=false;renderMe()">取消</button>`
+  :`<button class="btn" style="margin:18px 0" type="button" onclick="editingProfile=true;renderMe()">編輯個人檔案</button>`}
+ </form>
+ <div class="sec"><h2>我申請得邊啲</h2></div>
+ ${SCHEMES.map(s=>{const v=verdict(s);return `<button class="rowitem" onclick="schemeDetail('${s.id}')">
+  <span class="verdict ${v.k==="yes"||v.k==="applied"?"yes":v.k==="no"?"no":"maybe"}">${v.t}</span>
+  <span style="flex:1"><h3>${s.name}</h3><p>${v.label} — ${v.why}</p></span></button>`}).join("")}
+ <div class="sec"><h2>我關注嘅計劃</h2></div>
+ ${Object.keys(watch).length?SCHEMES.filter(s=>watch[s.id]).map(s=>`
+  <div class="rowitem"><span style="flex:1"><h3>${s.name}</h3><p>${s.deadlineLabel||s.status}</p></span>
+  <label style="font-size:13px;color:var(--muted)">提早 <select class="remind" onchange="watch['${s.id}'].remindDays=+this.value;store.set('watch',watch)">
+  ${[1,3,7,14,30].map(d=>`<option value="${d}" ${watch[s.id].remindDays===d?"selected":""}>${d} 日</option>`).join("")}</select> 提醒</label>
+  <button class="heart on" onclick="toggleWatch('${s.id}')" aria-label="取消關注">♥</button></div>`).join("")
+ :`<p class="note">未有關注。喺計劃卡撳 ♡ 就會加到呢度，截止前會喺首頁提醒你。</p>`}
+ <div class="sec"><h2>文件清單</h2><p>已準備 ${doneDocs} / ${totalDocs} 份文件</p></div>
+ <div class="progress"><i style="width:${totalDocs?doneDocs/totalDocs*100:0}%"></i></div>
+ ${SCHEMES.map(s=>`<div class="sec"><b>${s.name}</b></div>${s.docs.map((d,i)=>{const k=s.id+":"+i;
+   return `<label class="check"><input type="checkbox" ${checklist[k]?"checked":""} onchange="setCheck('${k}',this.checked)"> ${d}</label>`}).join("")}`).join("")}
+ <div class="sec"><h2>資料更新</h2><p>資料截至 2026年12月27日（靜態快照，唔會自動更新）。</p>
+ <button class="btn ghost" style="margin:8px 0" onclick="updateLog()">睇更新日誌</button></div>`;
+ const form=$("#pform");
+ form.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  profile={householdSize:+f.get("householdSize"),age:f.get("age"),yearsInHk:f.get("yearsInHk"),
+   monthlyIncome:f.get("monthlyIncome"),assets:f.get("assets"),propertyStatus:f.get("propertyStatus"),
+   isPrhTenant:f.get("isPrhTenant"),hasPrhApplication:f.get("hasPrhApplication"),
+   prhApplicationDate:f.get("prhApplicationDate"),districtPreference:f.get("districtPreference")};
+  store.set("profile2",profile);editingProfile=false;renderAll();go("schemes")};
+ form.oninput=()=>{if(!editingProfile)return;const f=new FormData(form);
+  const preview={householdSize:+f.get("householdSize"),age:f.get("age"),yearsInHk:f.get("yearsInHk"),
+   monthlyIncome:f.get("monthlyIncome"),assets:f.get("assets"),propertyStatus:f.get("propertyStatus"),
+   isPrhTenant:f.get("isPrhTenant"),hasPrhApplication:f.get("hasPrhApplication")};
+  const old=profile;profile=preview;
+  const n=SCHEMES.filter(s=>["yes","applied"].includes(verdict(s).k)).length;profile=old;
+  let el=$("#livePreview");if(!el){el=document.createElement("p");el.id="livePreview";el.className="note";form.appendChild(el)}
+  el.textContent="即時預覽：跟而家填嘅資料，你有 "+n+" 個計劃申請得。儲存後先生效。"};
 }
-
-/* ---------- pixel sprites (drawn in Mameya style; Art by Mameya Type) ---------- */
-const SPRITES={
-cat:{name:"薑貓",pal:{o:"#e08a3c",d:"#b96a26",w:"#fff6ea",p:"#f2a7b8",k:"#2b2320",c:"#c94f4f"},
-map:["................","..oo........oo..",".oddo......oddo.",".oddooooooooddo.","..oooooooooooo..",".oooooooooooooo.",".ookkoooooookko.",".ookwwoooowwko..",".ooooooppooooo..","..oooowwwwooo...","...oooooooooo...","..occccccccco...","..owwwwwwwwww...","..owwwwwwwwww...","...oo......oo...","................"]},
-hamster:{name:"金倉鼠",pal:{o:"#e5b45e",d:"#c08f3a",w:"#fff8ec",p:"#f2a7b8",k:"#2b2320",c:"#e5b45e"},
-map:["................","...oo......oo...","..oddo....oddo..","..oooooooooooo..",".oooooooooooooo.",".oooooooooooooo.",".ookkoooooookko.",".ookwwoooowwko..",".opppooooooppp..","..oooowwwwooo...","...owwwwwwwwo...","..owwwwwwwwww...","..owwwwwwwwww...","..owwwwwwwwww...","...oo......oo...","................"]},
-chicken:{name:"白小雞",pal:{o:"#fdfbf4",d:"#e3dcc8",w:"#ffffff",p:"#f2a7b8",k:"#2b2320",c:"#e08a3c"},
-map:["................","......cccc......",".....cccccc.....","....oooooooo....","...oooooooooo...","..oooooooooooo..","..ookkoooookko..","..ookwwoowwko...","..ooooocccoooo..","..opppocccoppp..","...oooooooooo...","..oooooooooooo..","..oooooooooooo..","...oooooooooo...","....cc....cc....","................"]}};
-const spriteCache={};
-function spriteURL(sp,dir,frame){
-  const key=sp+dir+frame; if(spriteCache[key])return spriteCache[key];
-  const s=SPRITES[sp],cv=document.createElement("canvas");cv.width=cv.height=16;
-  const ctx=cv.getContext("2d");
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-    let ch=s.map[y][x];
-    if(dir==="back"&&(ch==="k"||ch==="p"))ch="o";
-    if(!s.pal[ch])continue;
-    let dx=x; if(dir==="left")dx=15-x;
-    if(dir==="left"||dir==="right"){ if(x>12)continue; dx=dir==="right"?x+2:13-x; }
-    ctx.fillStyle=s.pal[ch];ctx.fillRect(dx,y+(frame&&y>12?-1:0),1,1);
-  }
-  return spriteCache[key]=cv.toDataURL();
-}
-
-/* ---------- furnished plan (official 翱然 style; 示意圖) ---------- */
+/* ===== furnished plan SVG (official 翱然 style; 示意圖) ===== */
 function planSVG(house,mini){
-  const beds=house.rooms;
-  const bed2=beds>=2?`<rect x="252" y="150" width="128" height="118" fill="#efe7d8"/><rect x="292" y="196" width="80" height="64" rx="6" fill="#f7f2e6"/><rect x="292" y="196" width="26" height="64" fill="#7d9b76"/><text x="330" y="234" class="fl">B2</text>`:"";
-  const bed3=beds>=3?`<rect x="252" y="40" width="128" height="104" fill="#e9e0cd"/><rect x="296" y="66" width="76" height="58" rx="6" fill="#f7f2e6"/><rect x="296" y="66" width="24" height="58" fill="#a8b8a0"/><text x="330" y="100" class="fl">B3</text>`:"";
-  const bathX=beds>=3?150:252;
-  return `<svg class="plan" viewBox="0 0 400 520" role="img" aria-label="${house.name} 家具平面圖">
-  <defs><pattern id="tile${mini?"m":""}" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#f1eadd"/><path d="M0 0H34V34" fill="none" stroke="#ddd2bd"/></pattern></defs>
-  <style>.fl{font:700 13px "Noto Sans TC";fill:#fff;text-shadow:0 1px 2px #0008}.rm{font:600 12px "Noto Sans TC";fill:#8a7c63}</style>
-  <rect x="8" y="8" width="384" height="438" fill="url(#tile${mini?"m":""})" stroke="#2e2a26" stroke-width="13"/>
-  <rect x="20" y="20" width="96" height="150" fill="#3a3632"/>
-  <rect x="30" y="32" width="34" height="30" rx="4" fill="#f7f7f7"/><circle cx="84" cy="47" r="13" fill="#c96f3f"/>
-  <rect x="30" y="78" width="40" height="58" fill="#222"/><circle cx="50" cy="94" r="10" fill="none" stroke="#999" stroke-width="2"/><circle cx="50" cy="120" r="10" fill="none" stroke="#999" stroke-width="2"/>
-  <rect x="28" y="176" width="76" height="40" rx="7" fill="#a9744a"/><text x="58" y="201" class="fl">A1</text>
-  <rect x="24" y="252" width="52" height="104" rx="12" fill="#5d7d55"/><rect x="32" y="264" width="36" height="34" rx="8" fill="#7d9b76"/><rect x="32" y="306" width="36" height="34" rx="8" fill="#7d9b76"/><text x="38" y="330" class="fl">A3</text>
-  <rect x="88" y="272" width="34" height="66" rx="14" fill="#c49a6c"/><text x="94" y="310" class="fl">A4</text>
-  <rect x="196" y="258" width="26" height="96" rx="6" fill="#a9744a"/><text x="198" y="312" class="fl">A5</text>
-  <rect x="${bathX}" y="20" width="128" height="118" fill="#e8e2d4"/>
-  <rect x="${bathX+10}" y="30" width="38" height="30" rx="4" fill="#fff"/><rect x="${bathX+58}" y="30" width="34" height="52" rx="14" fill="#fff"/>
-  <rect x="${bathX+98}" y="24" width="24" height="108" fill="#dfe9e6"/><text x="${bathX+12}" y="128" class="rm">浴室</text>
-  ${bed3}${bed2}
-  <rect x="252" y="272" width="128" height="166" fill="#efe7d8"/>
-  <rect x="282" y="330" width="92" height="100" rx="7" fill="#f7f2e6"/><rect x="282" y="330" width="34" height="100" fill="#7d9b76"/>
-  <rect x="336" y="336" width="32" height="42" rx="8" fill="#fff"/><text x="322" y="386" class="fl">B1</text>
-  <rect x="300" y="282" width="72" height="36" rx="5" fill="#c49a6c"/><text x="326" y="305" class="fl">B3</text>
-  <circle cx="160" cy="300" r="21" fill="#33526b"/><text x="152" y="307" style="font:900 19px 'Noto Serif TC';fill:#fff">${house.rooms===0?"S":house.rooms}</text>
-  <text x="128" y="60" class="rm">玄關</text><text x="128" y="210" class="rm">客／飯廳</text>
-  ${house.balcony?`<rect x="96" y="452" width="208" height="58" fill="#d9d2c2" stroke="#6b6252" stroke-width="5"/><rect x="238" y="460" width="52" height="42" rx="5" fill="#f2ede0"/><text x="150" y="488" class="rm">露台</text>`:`<text x="150" y="488" class="rm">（冇露台）</text>`}
-  ${mini?"":`<text x="14" y="516" style="font:11px 'Noto Sans TC';fill:#8a7c63">比例 0 ─── 1 ─── 2米/M · 示意圖（${house.official?"參考房協官方家具平面圖風格":"Houseport 繪製"}）</text>`}
-  </svg>`;
+ const beds=house.rooms;
+ const bed2=beds>=2?`<rect x="252" y="150" width="128" height="118" fill="#efe7d8"/><rect x="292" y="196" width="80" height="64" rx="6" fill="#f7f2e6"/><rect x="292" y="196" width="26" height="64" fill="#7d9b76"/><text x="330" y="234" class="fl">B2</text>`:"";
+ const bed3=beds>=3?`<rect x="252" y="40" width="128" height="104" fill="#e9e0cd"/><rect x="296" y="66" width="76" height="58" rx="6" fill="#f7f2e6"/><rect x="296" y="66" width="24" height="58" fill="#a8b8a0"/><text x="330" y="100" class="fl">B3</text>`:"";
+ const bathX=beds>=3?150:252;
+ return `<svg class="plan" viewBox="0 0 400 520" role="img" aria-label="${house.name} 家具平面圖" style="width:100%;display:block">
+ <defs><pattern id="tile${mini?"m":""}${house.sqft}" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#f1eadd"/><path d="M0 0H34V34" fill="none" stroke="#ddd2bd"/></pattern></defs>
+ <style>.fl{font:700 13px "Noto Sans TC";fill:#fff}.rm{font:600 12px "Noto Sans TC";fill:#8a7c63}</style>
+ <rect x="8" y="8" width="384" height="438" fill="url(#tile${mini?"m":""}${house.sqft})" stroke="#2e2a26" stroke-width="13"/>
+ <rect x="20" y="20" width="96" height="150" fill="#3a3632"/>
+ <rect x="30" y="32" width="34" height="30" rx="4" fill="#f7f7f7"/><circle cx="84" cy="47" r="13" fill="#c96f3f"/>
+ <rect x="30" y="78" width="40" height="58" fill="#222"/><circle cx="50" cy="94" r="10" fill="none" stroke="#999" stroke-width="2"/><circle cx="50" cy="120" r="10" fill="none" stroke="#999" stroke-width="2"/>
+ <rect x="28" y="176" width="76" height="40" rx="7" fill="#a9744a"/><text x="58" y="201" class="fl">A1</text>
+ <rect x="24" y="252" width="52" height="104" rx="12" fill="#5d7d55"/><rect x="32" y="264" width="36" height="34" rx="8" fill="#7d9b76"/><rect x="32" y="306" width="36" height="34" rx="8" fill="#7d9b76"/><text x="38" y="330" class="fl">A3</text>
+ <rect x="88" y="272" width="34" height="66" rx="14" fill="#c49a6c"/><text x="94" y="310" class="fl">A4</text>
+ <rect x="196" y="258" width="26" height="96" rx="6" fill="#a9744a"/><text x="198" y="312" class="fl">A5</text>
+ <rect x="${bathX}" y="20" width="128" height="118" fill="#e8e2d4"/>
+ <rect x="${bathX+10}" y="30" width="38" height="30" rx="4" fill="#fff"/><rect x="${bathX+58}" y="30" width="34" height="52" rx="14" fill="#fff"/>
+ <rect x="${bathX+98}" y="24" width="24" height="108" fill="#dfe9e6"/><text x="${bathX+12}" y="128" class="rm">浴室</text>
+ ${bed3}${bed2}
+ <rect x="252" y="272" width="128" height="166" fill="#efe7d8"/>
+ <rect x="282" y="330" width="92" height="100" rx="7" fill="#f7f2e6"/><rect x="282" y="330" width="34" height="100" fill="#7d9b76"/>
+ <rect x="336" y="336" width="32" height="42" rx="8" fill="#fff"/><text x="322" y="386" class="fl">B1</text>
+ <rect x="300" y="282" width="72" height="36" rx="5" fill="#c49a6c"/><text x="326" y="305" class="fl">B3</text>
+ <circle cx="160" cy="300" r="21" fill="#33526b"/><text x="152" y="307" style="font:900 19px 'Noto Serif TC';fill:#fff">${house.rooms===0?"S":house.rooms}</text>
+ <text x="128" y="60" class="rm">玄關</text><text x="128" y="210" class="rm">客／飯廳</text>
+ ${house.balcony?`<rect x="96" y="452" width="208" height="58" fill="#d9d2c2" stroke="#6b6252" stroke-width="5"/><rect x="238" y="460" width="52" height="42" rx="5" fill="#f2ede0"/><text x="150" y="488" class="rm">露台</text>`:`<text x="150" y="488" class="rm">（冇露台）</text>`}
+ ${mini?"":`<text x="14" y="516" style="font:11px 'Noto Sans TC';fill:#8a7c63">比例 0 ─── 1 ─── 2米/M · 示意圖（跟房協官方家具平面圖風格繪製）</text>`}
+ </svg>`;
 }
 
-/* ---------- 玩到當買左 engine ---------- */
-const SPOTS={kitchen:{x:24,y:27,label:"廚房"},dining:{x:22,y:44,label:"餐桌"},sofa:{x:24,y:63,label:"梳化"},bed:{x:72,y:74,label:"床"},bath:{x:74,y:20,label:"浴室"},desk:{x:74,y:58,label:"書桌"},balcony:{x:42,y:93,label:"露台"},door:{x:42,y:14,label:"門口"},living:{x:42,y:52,label:"客廳"}};
+/* ===== 玩到當買左 engine (real Mameya Critters Lite sprites) ===== */
+const SPECIES={cat:"薑貓",hamster:"金倉鼠",chicken:"白小雞"};
+const SPOTS={kitchen:{x:20,y:24,label:"廚房"},dining:{x:22,y:40,label:"餐桌"},sofa:{x:24,y:60,label:"梳化"},
+ bed:{x:78,y:76,label:"床"},bath:{x:80,y:18,label:"浴室"},desk:{x:76,y:58,label:"書枱"},
+ balcony:{x:50,y:93,label:"露台"},door:{x:42,y:14,label:"門口"},living:{x:42,y:50,label:"客廳"},window:{x:42,y:82,label:"窗邊"}};
 const ACTIONS={
- cook:{spot:"kitchen",need:"hunger",amt:55,dur:5200,think:"肚餓，煮啲嘢食先",done:"煮好啦，開飯！",next:"eat"},
- eat:{spot:"dining",need:"hunger",amt:45,dur:4600,think:"開飯",done:"好飽，滿足"},
- sleep:{spot:"bed",need:"energy",amt:70,dur:8000,think:"眼瞓，瞓陣先",done:"瞓醒，精神晒"},
- toilet:{spot:"bath",need:"bladder",amt:90,dur:3200,think:"急尿急尿",done:"舒服晒"},
- shower:{spot:"bath",need:"hygiene",amt:85,dur:5200,think:"沖個涼先",done:"香噴噴"},
- tv:{spot:"sofa",need:"fun",amt:55,dur:6500,think:"煲劇時間",done:"套劇幾好睇"},
- clean:{spot:"living",need:"hygiene",amt:25,dur:5200,think:"執下間屋先",done:"乾淨晒"},
- bbq:{spot:"balcony",need:"fun",amt:65,dur:7000,think:"露台 BBQ！",done:"燒嘢食最正"},
- desk:{spot:"desk",need:"fun",amt:40,dur:5600,think:"睇下書先",done:"學到嘢"},
- chat:{spot:"sofa",need:"social",amt:60,dur:5200,think:"搵朋友傾偈",done:"傾得好開心"}};
+ wander:{spot:"living",need:"fun",amt:12,dur:3000,think:"行下先",done:"舒服",anim:"idle"},
+ cook:{spot:"kitchen",need:"hunger",amt:35,dur:5200,think:"肚餓，煮啲嘢食先",done:"煮好啦，開飯！",next:"eat",anim:"eat"},
+ eat:{spot:"dining",need:"hunger",amt:50,dur:4600,think:"開飯",done:"好飽，滿足",anim:"eat"},
+ sleep:{spot:"bed",need:"energy",amt:75,dur:8000,think:"眼瞓，瞓陣先",done:"瞓醒，精神晒",anim:"sleep"},
+ clean:{spot:"living",need:"hygiene",amt:28,dur:5200,think:"執下間屋先",done:"乾淨晒",anim:"happy"},
+ toilet:{spot:"bath",need:"bladder",amt:92,dur:3200,think:"急尿急尿",done:"舒服晒",anim:"sit"},
+ shower:{spot:"bath",need:"hygiene",amt:85,dur:5200,think:"沖個涼先",done:"香噴噴",anim:"happy"},
+ bbq:{spot:"balcony",need:"fun",amt:65,dur:7000,think:"露台 BBQ！",done:"燒嘢食最正",anim:"eat"},
+ tv:{spot:"sofa",need:"fun",amt:55,dur:6500,think:"煲劇時間",done:"套劇幾好睇",anim:"sit"},
+ coffee:{spot:"dining",need:"energy",amt:22,dur:4000,think:"飲杯嘢先",done:"醒神晒",anim:"eat"},
+ read:{spot:"desk",need:"fun",amt:40,dur:5600,think:"睇下書先",done:"學到嘢",anim:"sit"},
+ dance:{spot:"living",need:"fun",amt:50,dur:5000,think:"跳舞！",done:"跳到出汗",anim:"happy"},
+ phone:{spot:"sofa",need:"social",amt:45,dur:5000,think:"碌下電話先",done:"睇完啦",anim:"sit"},
+ stretch:{spot:"living",need:"energy",amt:18,dur:4200,think:"伸下懶腰",done:"鬆晒",anim:"special"},
+ window:{spot:"window",need:"fun",amt:30,dur:5000,think:"望下窗外先",done:"個景幾靚",anim:"idle"},
+ chat:{spot:"sofa",need:"social",amt:60,dur:5200,think:"搵朋友傾偈",done:"傾得好開心",anim:"happy"}};
 const NEEDS=[["hunger","飽肚"],["energy","體力"],["bladder","廁所"],["hygiene","清潔"],["fun","娛樂"],["social","社交"]];
-let play={timer:null,raf:null,house:store.get("house","hemma-h"),species:store.get("species","cat"),
-  x:42,y:52,tx:42,ty:52,dir:"down",frame:0,busy:false,queue:[],needs:{hunger:72,energy:80,bladder:78,hygiene:82,fun:64,social:58},
-  friends:store.get("friends",[]),friendPos:[]};
-function houseById(id){return HOUSES.find(h=>h.id===id)||HOUSES[0]}
+let avatar=store.get("avatar",{name:"我嘅薑貓",species:"cat"});
+let play={timer:null,raf:null,animTimer:null,house:store.get("house2","flat2"),species:avatar.species||"cat",
+ x:42,y:52,dir:"down",anim:"idle_down",frame:0,busy:false,queue:[],freeWill:true,lights:true,selected:"me",
+ needs:{hunger:72,energy:80,bladder:78,hygiene:82,fun:64,social:58},
+ friends:store.get("friends2",[]),friendPos:[]};
+function flatById(id){return FLATS.find(f=>f.id===id)||FLATS[2]}
+let flatFilter="全部",flatShow=8;
+function spriteStyle(sp,anim,frame,size){
+ const frames=(window.MAMEYA.frames[sp]||{})[anim]||[[0,0]];
+ const f=frames[frame%frames.length],scale=size/16;
+ return `background-image:url(${window.MAMEYA.img[sp]});background-size:${256*scale}px auto;background-position:${-f[0]*scale}px ${-f[1]*scale}px;width:${size}px;height:${size}px`;
+}
 function renderPlay(){
-  const house=houseById(play.house);
-  $("#view-play").innerHTML=`
-  <div class="sec"><h2>玩到當買左</h2><p>揀間屋，俾小夥伴入去住。佢有自己嘅諗法，你可以俾指令、做大決定，但唔好諗住完全控制佢。</p></div>
-  <div class="house-row">${HOUSES.map(h=>`
-    <button class="house-thumb ${h.id===play.house?"on":""}" onclick="moveHouse('${h.id}')">
-      <span class="thumb">${planSVG(h,true)}</span><small>${h.name}<br>${h.sub}</small></button>`).join("")}</div>
-  <div id="scene">${planSVG(house,false)}
-    ${Object.entries(SPOTS).map(([k,s])=>`<button class="hotspot" aria-label="${s.label}" style="left:${s.x-9}%;top:${s.y-7}%;width:18%;height:14%" onclick="spotTap('${k}')"></button>`).join("")}
-    <div class="plumbob" id="plumbob"></div>
-    <div class="pet" id="pet"><img alt="小夥伴"></div>
-    <div class="thought" id="thought" style="display:none"></div>
-    <span id="friendLayer"></span>
-  </div>
-  <div id="queueLine"></div>
-  <div class="needs">${NEEDS.map(n=>`<div class="need" id="need-${n[0]}"><span>${n[1]}</span><span class="bar"><i></i></span></div>`).join("")}</div>
-  <div class="actions">
-    ${[["cook","煮飯"],["eat","食飯"],["sleep","瞓覺"],["shower","沖涼"],["toilet","去廁所"],["tv","煲劇"],["clean","打掃"],["bbq","露台 BBQ"]].map(a=>`<button onclick="command('${a[0]}',true)">${a[1]}</button>`).join("")}
-  </div>
-  <div class="actions">
-    <button class="big" onclick="bigDecision('party')">大決定：開派對</button>
-    <button class="big" onclick="bigDecision('early')">大決定：早啲瞓</button>
-    <button class="big" onclick="bigDecision('allnight')">大決定：通宵煲劇</button>
-    <button onclick="inviteFriend()">邀請朋友</button>
-  </div>
-  <div class="sec"><h2 style="font-size:19px">揀小夥伴</h2></div>
-  <div class="species">${Object.entries(SPRITES).map(([k,s])=>`
-    <button class="${play.species===k?"on":""}" onclick="setSpecies('${k}')">
-      <span class="face"><img src="${spriteURL(k,"down",0)}" alt="${s.name}"></span><small>${s.name}</small></button>`).join("")}</div>
-  <p class="note">而家住緊：${house.name}（${house.sub}）${house.official?` · <a href="${house.url}" target="_blank" rel="noopener">房協官方平面圖</a>`:" · 示意圖"}<br>
-  小夥伴造型參考 Mameya Critters，Art by Mameya Type。朋友邀請 v1 係本機示範，唔係真帳戶。</p>`;
-  drawPet(); drawFriends(); updateNeeds();
+ const house=flatById(play.house);
+ const filters=["全部","官方平面圖","資助","私樓","開放式","一房","兩房","三房","有露台"];
+ let flats=FLATS.filter(f=>flatFilter==="全部"||f.plan===flatFilter||f.kind===flatFilter||
+   (flatFilter==="開放式"&&f.rooms===0)||(flatFilter==="一房"&&f.rooms===1)||
+   (flatFilter==="兩房"&&f.rooms===2)||(flatFilter==="三房"&&f.rooms===3)||(flatFilter==="有露台"&&f.balcony));
+ flats=[house,...flats.filter(f=>f.id!==house.id)];
+ const shown=flats.slice(0,flatShow);
+ $("#view-play").innerHTML=`
+ <div class="sec"><h2>玩到當買左</h2><p>揀間屋，俾${avatar.name}入去住。佢有自己嘅諗法，你可以俾指令、做大決定，但唔好諗住完全控制佢。</p></div>
+ <div class="chips">${filters.map(f=>`<button class="chip ${flatFilter===f?"on":""}" onclick="flatFilter='${f}';flatShow=8;renderPlay();startPlayTimers()">${f}</button>`).join("")}</div>
+ <div class="house-row">${shown.map(h=>`
+  <button class="house-thumb ${h.id===play.house?"on":""}" onclick="moveHouse('${h.id}')">
+   <span class="thumb">${planSVG(h,true)}</span>
+   <small>${h.id===play.house?"🏠 住緊 · ":""}${h.name}<br>${h.sub}<br>${h.plan}</small></button>`).join("")}
+  ${flats.length>flatShow?`<button class="house-thumb" onclick="flatShow+=8;renderPlay();startPlayTimers()"><span class="thumb" style="display:flex;align-items:center;justify-content:center;font-weight:700">睇多啲</span><small>仲有 ${flats.length-flatShow} 個戶型</small></button>`:""}
+ </div>
+ <p class="note">共 ${FLATS.length} 個戶型（23 資助＋10 私樓＋2 示意）。翱然四個戶型跟房協官方家具平面圖（H333／F504／G516／B648呎）風格同間隔繪製，官方原圖喺 <a href="https://hemmasky.hkhs.com/floor-plan/typical-floor-plan" target="_blank" rel="noopener">房協網站</a>；其餘標明示意圖。</p>
+ <div id="scene" class="${play.lights?"":"dark"}" onclick="floorTap(event)">${planSVG(house,false)}
+  ${Object.entries(SPOTS).map(([k,s])=>`<button class="hotspot" aria-label="${s.label}" style="left:${s.x-8}%;top:${s.y-6}%;width:16%;height:12%" onclick="event.stopPropagation();spotTap('${k}')"></button>`).join("")}
+  <div class="plumbob" id="plumbob"></div>
+  <div class="pet" id="pet" onclick="event.stopPropagation();selectCritter('me')"><div class="spr" id="petSpr"></div></div>
+  <div class="fx" id="fx" style="display:none"></div>
+  <div class="thought" id="thought" style="display:none"></div>
+  <span id="friendLayer"></span>
+ </div>
+ <div id="queueLine"></div>
+ <div class="needs">${NEEDS.map(n=>`<div class="need" id="need-${n[0]}"><span>${n[1]}</span><span class="bar"><i></i></span></div>`).join("")}</div>
+ <p class="note" id="moodLine"></p>
+ <div class="actions">
+  ${[["cook","煮飯"],["eat","食飯"],["sleep","瞓覺"],["clean","打掃"],["toilet","去廁所"],["shower","沖涼"],["bbq","露台 BBQ"],["tv","煲劇"],["coffee","飲嘢"],["read","睇書"],["dance","跳舞"],["phone","碌電話"],["stretch","伸懶腰"],["window","望窗"],["chat","傾偈"]].map(a=>`<button onclick="command('${a[0]}')">${a[1]}</button>`).join("")}
+  <button onclick="cancelQueue()">取消排隊</button>
+ </div>
+ <div class="actions">
+  <button class="big" onclick="bigDecision('party')">大決定：開派對</button>
+  <button class="big" onclick="bigDecision('clean')">大決定：大掃除</button>
+  <button class="big" onclick="bigDecision('early')">大決定：早啲瞓</button>
+  <button class="big" onclick="bigDecision('allnight')">大決定：煲劇夜</button>
+ </div>
+ <div class="actions">
+  <button onclick="play.freeWill=!play.freeWill;renderPlay();startPlayTimers();say(play.freeWill?'自由意志開咗，我自己話事':'自由意志熄咗，聽你講')">${play.freeWill?"自由意志：開":"自由意志：熄"}</button>
+  <button onclick="play.lights=!play.lights;renderPlay();startPlayTimers()">${play.lights?"熄燈":"開燈"}</button>
+ </div>
+ <div class="sec"><h2 style="font-size:19px">小夥伴工作室</h2>
+ <p>而家住緊：${house.name}（${house.sub}）· ${house.plan}</p></div>
+ <input class="code" id="avatarName" value="${avatar.name}" maxlength="12" aria-label="小夥伴名字">
+ <div class="species">${Object.entries(SPECIES).map(([k,name])=>`
+  <button class="${play.species===k?"on":""}" onclick="setSpecies('${k}')">
+   <span class="face"><span class="spr" style="${spriteStyle(k,"idle_down",0,40)}"></span></span><small>${name}</small></button>`).join("")}
+ </div>
+ <div class="actions"><button onclick="saveAvatar()">儲存小夥伴</button>
+ <button onclick="randomAvatar()">隨機一個</button></div>
+ <div class="sec"><h2 style="font-size:19px">朋友（${play.friends.length}／8）</h2>
+ <p>朋友資料只存喺呢部裝置，唔係真帳戶；邀請碼可以俾朋友喺佢部機入返你隻小夥伴。</p>
+ <p>我嘅邀請碼：<b id="myCode">${myInviteCode()}</b></p></div>
+ <div class="actions"><button onclick="copyCode()">複製我嘅邀請碼</button>
+ <button onclick="createFriend()">加一個朋友小夥伴</button></div>
+ <input class="code" id="importCode" placeholder="貼上朋友嘅 HOME1. 邀請碼">
+ <div class="actions"><button onclick="importFriend()">用邀請碼加朋友</button></div>
+ ${play.friends.map((f,i)=>`<div class="rowitem"><span class="spr" style="${spriteStyle(f.species,"idle_down",0,30)}"></span>
+  <span style="flex:1"><h3>${f.name}</h3><p>${SPECIES[f.species]}</p></span>
+  <button class="chip" onclick="removeFriend(${i})">送佢返屋企</button></div>`).join("")}
+ <p class="note">小夥伴係真 Mameya Critters Lite 圖：薑貓／金倉鼠／白小雞，Art by Mameya Type（免費 Lite 版，個人同商業都用得）。</p>`;
+ drawPet();drawFriends();updateNeeds();
 }
-function moveHouse(id){play.house=id;store.set("house",id);play.x=42;play.y=52;play.queue=[];renderPlay();say("搬新屋啦！")}
-function setSpecies(k){play.species=k;store.set("species",k);renderPlay();say("你好呀！")}
+function myInviteCode(){
+ const json=JSON.stringify({name:avatar.name,species:play.species});
+ return "HOME1."+btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function copyCode(){const c=myInviteCode();
+ if(navigator.clipboard)navigator.clipboard.writeText(c).then(()=>say("邀請碼複製咗"));
+ else say(c)}
+function createFriend(){
+ if(play.friends.length>=8){say("屋企已經好熱鬧啦（最多 8 個朋友）");return}
+ const names=["小明","阿花","波波","豆豆","圓圓","芝芝","糯米","布甸"];
+ const sp=["cat","hamster","chicken"][Math.floor(Math.random()*3)];
+ play.friends.push({name:names[Math.floor(Math.random()*names.length)],species:sp});
+ store.set("friends2",play.friends);syncFriendPos();renderPlay();startPlayTimers();say("朋友嚟咗玩！")}
+function importFriend(){
+ const raw=$("#importCode").value.trim();
+ try{
+  if(!raw.startsWith("HOME1."))throw 0;
+  const json=decodeURIComponent(escape(atob(raw.slice(6).replace(/-/g,"+").replace(/_/g,"/"))));
+  const f=JSON.parse(json);
+  if(!SPECIES[f.species])throw 0;
+  if(play.friends.length>=8){say("最多 8 個朋友");return}
+  play.friends.push({name:String(f.name||"朋友").slice(0,12),species:f.species});
+  store.set("friends2",play.friends);syncFriendPos();renderPlay();startPlayTimers();say(f.name+" 入咗嚟啦！");
+ }catch(e){say("邀請碼唔啱，check 下先")}}
+function removeFriend(i){const f=play.friends[i];play.friends.splice(i,1);
+ store.set("friends2",play.friends);syncFriendPos();renderPlay();startPlayTimers();say("送"+f.name+"返屋企啦")}
+function syncFriendPos(){play.friendPos=play.friends.map((f,i)=>play.friendPos[i]||{x:28+i*11,y:48+(i%3)*12,dir:"down",frame:0,anim:"idle_down"})}
+function moveHouse(id){play.house=id;store.set("house2",id);play.x=42;play.y=52;play.queue=[];renderPlay();startPlayTimers();say("搬新屋啦！")}
+function setSpecies(k){play.species=k;avatar.species=k;renderPlay();startPlayTimers();say("你好呀，我係"+SPECIES[k])}
+function saveAvatar(){avatar={name:($("#avatarName").value.trim()||"我嘅小夥伴"),species:play.species};
+ store.set("avatar",avatar);renderPlay();startPlayTimers();say("儲存咗，我係"+avatar.name)}
+function randomAvatar(){const sp=["cat","hamster","chicken"][Math.floor(Math.random()*3)];
+ const names={cat:["我嘅薑貓","橘子","小虎"],hamster:["金倉鼠","豆豆","圓圓"],chicken:["白小雞","咕咕","雪雪"]};
+ avatar={name:names[sp][Math.floor(Math.random()*3)],species:sp};play.species=sp;
+ store.set("avatar",avatar);renderPlay();startPlayTimers();say("我係"+avatar.name)}
+function selectCritter(who){play.selected=who;say(who==="me"?"係我，"+avatar.name:"朋友喺度")}
 function say(t){const el=$("#thought");if(!el)return;el.textContent=t;el.style.display="block";
-  el.style.left=play.x+"%";el.style.top=(play.y-6)+"%";
-  clearTimeout(say._t);say._t=setTimeout(()=>{el.style.display="none"},3400)}
-function drawPet(){
-  const pet=$("#pet");if(!pet)return;
-  pet.style.left=play.x+"%";pet.style.top=play.y+"%";
-  pet.querySelector("img").src=spriteURL(play.species,play.dir,play.frame);
-  const pb=$("#plumbob");pb.style.left=play.x+"%";pb.style.top=play.y+"%";
-  const th=$("#thought");if(th.style.display!=="none"){th.style.left=play.x+"%";th.style.top=(play.y-6)+"%"}
-}
-function drawFriends(){
-  const layer=$("#friendLayer");if(!layer)return;
-  layer.innerHTML=play.friendPos.map((f,i)=>`<span class="pet" style="left:${f.x}%;top:${f.y}%;width:30px;height:30px"><img src="${spriteURL(f.sp,f.dir,0)}" alt="朋友"></span>`).join("");
-}
-function updateNeeds(){
-  NEEDS.forEach(n=>{const el=$("#need-"+n[0]);if(!el)return;
-    const v=Math.max(0,Math.min(100,play.needs[n[0]]));
-    el.querySelector("i").style.width=v+"%";el.classList.toggle("low",v<32);});
-  const q=$("#queueLine");if(q)q.textContent=play.queue.length?("排隊中："+play.queue.map(a=>ACTIONS[a].think).join(" → ")):"";
-}
-function walkTo(spot,done){
-  const s=SPOTS[spot];play.tx=s.x;play.ty=s.y;
-  const step=()=>{
-    const dx=play.tx-play.x,dy=play.ty-play.y,dist=Math.hypot(dx,dy);
-    if(dist<0.6){play.frame=0;drawPet();done&&done();return}
-    play.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
-    const speed=0.14; /* slow stroll */
-    play.x+=dx/dist*Math.min(speed,dist);play.y+=dy/dist*Math.min(speed,dist);
-    play.frame=play.frame?0:1;drawPet();
-    play.raf=requestAnimationFrame(()=>setTimeout(step,90));
-  };step();
-}
-function doAction(key,byUser){
-  const a=ACTIONS[key];if(!a)return;
-  if(key==="bbq"&&!houseById(play.house).balcony){say("呢間屋冇露台，BBQ 唔到");play.busy=false;nextInQueue();return}
-  play.busy=true;say(a.think);
-  walkTo(a.spot,()=>{
-    setTimeout(()=>{
-      play.needs[a.need]=Math.min(100,play.needs[a.need]+a.amt);
-      if(key==="cook")play.needs.hunger=Math.min(100,play.needs.hunger+10);
-      say(a.done);updateNeeds();play.busy=false;
-      if(a.next&&!play.queue.length){play.queue.push(a.next)}
-      nextInQueue();
-    },a.dur);
-  });
-}
-function command(key,byUser){
-  if(key==="sleep"&&play.needs.energy>78&&Math.random()<0.45){
-    say("我唔眼瞓喎，去煲劇先");play.queue.push("tv");nextInQueue();return}
-  play.queue.push(key);updateNeeds();nextInQueue();
-}
-function nextInQueue(){
-  if(play.busy||curTab!=="play")return;
-  const next=play.queue.shift();updateNeeds();
-  if(next)doAction(next,true);
-}
-function spotTap(spot){
-  const map={kitchen:"cook",dining:"eat",sofa:"tv",bed:"sleep",bath:"shower",desk:"desk",balcony:"bbq",living:"clean",door:"chat"};
-  if(map[spot])command(map[spot],true);
-}
+ el.style.left=play.x+"%";el.style.top=(play.y-5)+"%";
+ clearTimeout(say._t);say._t=setTimeout(()=>{el.style.display="none"},3400)}
+function setAnim(anim){play.anim=anim;play.frame=0;drawPet()}
+function drawPet(){const pet=$("#pet");if(!pet)return;
+ pet.style.left=play.x+"%";pet.style.top=play.y+"%";
+ const spr=$("#petSpr");if(spr)spr.style.cssText=spriteStyle(play.species,play.anim,play.frame,30);
+ const pb=$("#plumbob");if(pb){pb.style.left=play.x+"%";pb.style.top=play.y+"%"}
+ const th=$("#thought");if(th&&th.style.display!=="none"){th.style.left=play.x+"%";th.style.top=(play.y-5)+"%"}
+ const fx=$("#fx");if(fx){fx.style.left=play.x+"%";fx.style.top=play.y+"%"}}
+function showFx(kind){const fx=$("#fx");if(!fx)return;
+ const scale=22/16;
+ fx.style.display="block";
+ fx.style.backgroundImage=`url(${window.MAMEYA.img.effects})`;
+ fx.style.backgroundSize=`${64*scale}px auto`;
+ fx.style.backgroundPosition=kind==="z"?`${-32*scale}px 0`:"0 0";
+ clearTimeout(showFx._t);showFx._t=setTimeout(()=>fx.style.display="none",2600)}
+function drawFriends(){const layer=$("#friendLayer");if(!layer)return;syncFriendPos();
+ layer.innerHTML=play.friends.map((f,i)=>{const p=play.friendPos[i];
+  return `<span class="pet friendpet" style="left:${p.x}%;top:${p.y}%;width:27px;height:27px;margin:-24px 0 0 -13px" onclick="event.stopPropagation();selectCritter(${i})"><span class="spr" style="display:block;${spriteStyle(f.species,p.anim||"idle_down",p.frame||0,27)}"></span></span>`}).join("")}
+function updateNeeds(){NEEDS.forEach(n=>{const el=$("#need-"+n[0]);if(!el)return;
+  const v=Math.max(0,Math.min(100,play.needs[n[0]]));
+  el.querySelector("i").style.width=v+"%";el.classList.toggle("low",v<32)});
+ const q=$("#queueLine");if(q)q.textContent=play.queue.length?("排隊中："+play.queue.join(" → ")):"";
+ const mood=$("#moodLine");if(mood){const avg=NEEDS.reduce((a,n)=>a+play.needs[n[0]],0)/6;
+  mood.textContent=avatar.name+" 而家心情："+(avg>70?"好開心 😊":avg>45?"幾好 🙂":"有啲需要未滿足，望下上面啲 bar")}}
+function walkToXY(tx,ty,done){
+ const step=()=>{
+  if(curTab!=="play")return;
+  const dx=tx-play.x,dy=ty-play.y,dist=Math.hypot(dx,dy);
+  if(dist<0.7){setAnim("idle_"+play.dir);done&&done();return}
+  play.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+  play.anim="walk_"+play.dir;
+  const speed=0.13;
+  play.x+=dx/dist*Math.min(speed,dist);play.y+=dy/dist*Math.min(speed,dist);
+  play.frame++;drawPet();
+  play.raf=requestAnimationFrame(()=>setTimeout(step,95))};
+ step()}
+function walkTo(spot,done){const s=SPOTS[spot];
+ /* door-node routing: via living room, no wall clip */
+ if(Math.abs(s.x-play.x)>34){walkToXY(42,52,()=>walkToXY(s.x,s.y,done))}
+ else walkToXY(s.x,s.y,done)}
+function doAction(key){
+ const a=ACTIONS[key];if(!a)return;
+ if(key==="bbq"&&!flatById(play.house).balcony){say("呢間屋冇露台，BBQ 唔到");play.busy=false;nextInQueue();return}
+ play.busy=true;say(a.think);
+ const target=key==="chat"&&play.friendPos.length?null:a.spot;
+ const arrive=()=>{
+   const dirSide=play.dir==="left"?"left":"right";
+   let anim=a.anim==="special"?(play.species==="cat"?"groom":play.species==="hamster"?"cheeks":"peck")+"_"+dirSide
+     :a.anim==="idle"?"idle_"+play.dir:a.anim+"_"+dirSide;
+   if(!window.MAMEYA.frames[play.species][anim])anim="idle_"+play.dir;
+   setAnim(anim);
+   if(key==="sleep")showFx("z");if(key==="chat"||key==="dance")showFx("heart");
+   setTimeout(()=>{
+     if(curTab!=="play"){play.busy=false;return}
+     play.needs[a.need]=Math.min(100,play.needs[a.need]+a.amt);
+     if(key==="cook")play.needs.hunger=Math.min(100,play.needs.hunger+8);
+     say(a.done);setAnim("happy_"+dirSide);updateNeeds();play.busy=false;
+     if(a.next&&!play.queue.length)play.queue.push(a.next);
+     nextInQueue()},a.dur)};
+ if(target)walkTo(target,arrive);
+ else{const f=play.friendPos[0];walkToXY(Math.max(14,f.x-7),f.y,arrive)}}
+function command(key){
+ if(play.queue.length>=5){say("排隊排到滿啦，等陣先");return}
+ if(play.freeWill&&key==="sleep"&&play.needs.energy>78&&Math.random()<0.45){
+  say("我唔眼瞓喎，去煲劇先");play.queue.push("tv");updateNeeds();nextInQueue();return}
+ play.queue.push(key);updateNeeds();nextInQueue()}
+function cancelQueue(){play.queue=[];updateNeeds();say("好啦，唔做住")}
+function nextInQueue(){if(play.busy||curTab!=="play")return;
+ const next=play.queue.shift();updateNeeds();if(next)doAction(next)}
+function spotTap(spot){const map={kitchen:"cook",dining:"eat",sofa:"tv",bed:"sleep",bath:"shower",desk:"read",balcony:"bbq",living:"clean",door:"chat",window:"window"};
+ if(map[spot])command(map[spot])}
+function floorTap(e){const r=e.currentTarget.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+ if(play.busy){say("等我做完呢樣先");return}
+ play.busy=true;walkToXY(Math.max(12,Math.min(88,x)),Math.max(12,Math.min(92,y)),()=>{play.busy=false;say("嚟到啦")})}
 function bigDecision(kind){
-  if(kind==="party"){say("開派對！");command("bbq",true);command("chat",true);command("tv",true)}
-  if(kind==="early"){say("好啦，早啲瞓");command("shower",true);command("sleep",true)}
-  if(kind==="allnight"){say("通宵煲劇，唔瞓啦");command("tv",true);command("eat",true);command("tv",true)}
-}
-function inviteFriend(){
-  const code="HP-"+Math.random().toString(36).slice(2,7).toUpperCase();
-  const species=["cat","hamster","chicken"].filter(s=>s!==play.species);
-  const sp=species[Math.floor(Math.random()*species.length)];
-  play.friends.push({code,sp});store.set("friends",play.friends);
-  play.friendPos.push({sp,x:30+Math.random()*35,y:45+Math.random()*25,dir:"down"});
-  drawFriends();say("朋友嚟咗玩！");
-  dlg("邀請朋友","邀請碼：<b>"+code+"</b><br><br>v1 係本機示範：朋友小夥伴已經入咗嚟同你一齊住。真帳戶邀請要等之後加後台先做到。");
-}
+ if(kind==="party"){say("開派對！");command("bbq");command("chat");command("dance")}
+ if(kind==="clean"){say("大掃除！");command("clean");command("shower");command("window")}
+ if(kind==="early"){say("好啦，早啲瞓");command("shower");command("sleep")}
+ if(kind==="allnight"){say("煲劇夜，唔瞓啦");command("tv");command("eat");command("tv")}}
 function autonomy(){
-  if(curTab!=="play"||play.busy||play.queue.length)return;
-  const lowest=NEEDS.map(n=>n[0]).sort((a,b)=>play.needs[a]-play.needs[b])[0];
-  const byNeed={hunger:"cook",energy:"sleep",bladder:"toilet",hygiene:"shower",fun:Math.random()<0.5?"tv":"bbq",social:"chat"};
-  if(play.needs[lowest]<62||Math.random()<0.35)doAction(byNeed[lowest],false);
-  else{const spots=["living","sofa","desk","balcony","dining"];
-    play.busy=true;walkTo(spots[Math.floor(Math.random()*spots.length)],()=>{play.busy=false;say(["間屋幾舒服","望下窗外先","發下呆先","呢度幾好住"][Math.floor(Math.random()*4)])});}
-}
-function startPlay(){
-  renderPlay();
-  play.friendPos=play.friends.map((f,i)=>({sp:f.sp,x:30+i*14,y:50,dir:"down"}));drawFriends();
-  stopPlay();
-  play.timer=setInterval(()=>{
-    NEEDS.forEach(n=>play.needs[n[0]]=Math.max(0,play.needs[n[0]]-(n[0]==="bladder"?1.6:1.0)));
-    play.friendPos.forEach(f=>{f.x=Math.max(16,Math.min(84,f.x+(Math.random()-0.5)*7));
-      f.y=Math.max(18,Math.min(88,f.y+(Math.random()-0.5)*7));f.dir=Math.random()<0.5?"left":"right"});
-    drawFriends();updateNeeds();autonomy();
-  },4200);
-  setTimeout(()=>{if(curTab==="play")say("我自己生活，你望住就得")},700);
-}
-function stopPlay(){if(play.timer)clearInterval(play.timer);if(play.raf)cancelAnimationFrame(play.raf);play.timer=null}
+ if(curTab!=="play"||play.busy||play.queue.length||!play.freeWill)return;
+ const lowest=NEEDS.map(n=>n[0]).sort((a,b)=>play.needs[a]-play.needs[b])[0];
+ const byNeed={hunger:"cook",energy:"sleep",bladder:"toilet",hygiene:"shower",fun:["tv","dance","window","read"][Math.floor(Math.random()*4)],social:play.friends.length?"chat":"phone"};
+ if(play.needs[lowest]<62||Math.random()<0.4)doAction(byNeed[lowest]);
+ else{const spots=["living","sofa","desk","balcony","dining","window"];
+  const s=SPOTS[spots[Math.floor(Math.random()*spots.length)]];
+  play.busy=true;walkToXY(s.x,s.y,()=>{play.busy=false;
+   say(["間屋幾舒服","望下窗外先","發下呆先","呢度幾好住"][Math.floor(Math.random()*4)])})}}
+function startPlayTimers(){
+ stopPlay();syncFriendPos();
+ play.animTimer=setInterval(()=>{if(curTab!=="play")return;play.frame++;drawPet();
+  play.friendPos.forEach(p=>p.frame=(p.frame||0)+1);drawFriends()},280);
+ play.timer=setInterval(()=>{
+  NEEDS.forEach(n=>play.needs[n[0]]=Math.max(0,play.needs[n[0]]-(n[0]==="bladder"?1.6:1.0)));
+  play.friendPos.forEach(p=>{p.x=Math.max(16,Math.min(84,p.x+(Math.random()-0.5)*8));
+   p.y=Math.max(18,Math.min(88,p.y+(Math.random()-0.5)*8));
+   p.dir=p.x>50?"left":"right";p.anim="walk_"+p.dir});
+  drawFriends();updateNeeds();autonomy()},4200)}
+function startPlay(){renderPlay();startPlayTimers();
+ setTimeout(()=>{if(curTab==="play")say("我自己生活，你望住就得")},700)}
+function stopPlay(){if(play.timer)clearInterval(play.timer);if(play.animTimer)clearInterval(play.animTimer);
+ if(play.raf)cancelAnimationFrame(play.raf);play.timer=null;play.animTimer=null}
 
-/* ---------- init ---------- */
-renderHome();renderSchemes();renderPrivate();renderMe();renderTabs();
+/* ===== init ===== */
+function renderAll(){renderHome();renderSchemes();renderPrivate();renderProjects();renderMe();renderTabs()}
+renderAll();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-
 </script>
 </body>
 </html>
