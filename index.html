@@ -245,7 +245,7 @@ select.remind{font:inherit;padding:6px 8px;border-radius:99px;border:1.5px solid
 .verdict-dot.no{background:var(--redbg);color:var(--red)}
 .verdict-dot.maybe{background:var(--amberbg);color:var(--amber)}
 
-/* v3.5: opening splash (Certport-style, ~1.6s). Cold open only, tap to
+/* v3.6: opening splash (Certport-style, ~1.6s). Cold open only, tap to
    skip, cross-fades only after home has painted underneath. */
 html.splash-lock,html.splash-lock body{overflow:hidden}
 #houseport-splash{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;
@@ -316,11 +316,10 @@ html.splash-lock,html.splash-lock body{overflow:hidden}
   </svg>
   <div class="splash-text">
     <div class="splash-word">Houseport</div>
-    <div class="splash-tag">玩到當買左</div>
   </div>
 </div>
 <script>
-/* v3.5 opening splash: decide before the app scripts load so a cold open
+/* v3.6 opening splash: decide before the app scripts load so a cold open
    paints the splash immediately while rendering carries on underneath.
    First load of the session only; tap/click/key skips. Fade starts only
    when BOTH min show time passed AND home signalled first paint
@@ -389,7 +388,7 @@ function photo(name){return PHOTOS[name]||null}
 $("#bg").style.backgroundImage="url("+(PHOTOS.HARBOUR||window.HARBOUR||"")+")";
 const money=n=>"HK$"+Number(n).toLocaleString();
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.5），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
+function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.6），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
 function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><div class="inner">${html}${footerHTML()}</div></div>`;window.scrollTo(0,0);calcAllMortgages()}
 function closeOverlay(){$("#overlay").innerHTML="";if(curTab==="private")initMap();if(curTab==="projects")initProjMap()}
 function closeOverlaySilent(){$("#overlay").innerHTML=""}
@@ -590,7 +589,7 @@ function renderHome(){
 }
 function updateLog(){overlay._rerun=updateLog;overlay(`${topbar()}<div class="detail">
  <p class="eyebrow">Houseport</p><h1>更新日誌</h1>
- <p><b>2026年12月27日</b> — Houseport v3.5：開場動畫（大廈小夥伴著燈、眨眼打招呼，撳一下跳過；「我的」最底可以關閉）。</p>
+ <p><b>2026年12月27日</b> — Houseport v3.6：開場動畫（大廈小夥伴著燈、眨眼打招呼，撳一下跳過；「我的」最底可以關閉）。</p>
  <p><b>2026年12月27日</b> — Houseport v3.4：新 App icon（維多利亞港航拍），主畫面名稱 HouseportHK。</p>
  <p><b>2026年12月27日</b> — Houseport v3.0：版面同 Muse 版完全對齊（首頁次序、卡片、顏色、字體、底欄）；6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型；翱然用房協官方平面圖。</p>
  <p>GitHub 版係靜態快照，冇每日自動更新；Muse 版先有每日官方來源檢查。申請前請核對官方公布。</p>
@@ -1264,7 +1263,7 @@ function stopPlay(){if(play.timer)clearInterval(play.timer);if(play.animTimer)cl
 function renderAll(){renderHome();renderSchemes();renderPrivate();renderProjects();renderMe();renderTabs();
  if(curTab==="play"){renderPlay();startPlayTimers()}}
 renderAll();
-/* v3.5: tell splash home has rendered; wait two frames so it has painted,
+/* v3.6: tell splash home has rendered; wait two frames so it has painted,
    short font grace so text does not swap mid-fade. Hard cap in splash
    script still removes it if anything stalls. */
 (function signalSplashReady(){
