@@ -245,6 +245,28 @@ select.remind{font:inherit;padding:6px 8px;border-radius:99px;border:1.5px solid
 .verdict-dot.no{background:var(--redbg);color:var(--red)}
 .verdict-dot.maybe{background:var(--amberbg);color:var(--amber)}
 
+
+/* v3.7: pull-to-refresh (Safari-style). Indicator only; page itself does
+   not move, so layout/exact-match screens are untouched. */
+html{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;z-index:150;
+ transform:translate(-50%,-84px);opacity:0;pointer-events:none;
+ display:flex;align-items:center;gap:9px;padding:8px 16px 8px 10px;border-radius:99px;
+ background:rgba(255,255,255,.92);border:1px solid var(--border);
+ box-shadow:0 10px 28px rgba(22,50,74,.18);color:var(--ink);
+ font-size:13.5px;font-weight:700;white-space:nowrap;will-change:transform,opacity}
+#ptr.ptr-anim{transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .28s ease}
+#ptr .ptr-face{width:30px;height:30px;flex:none}
+#ptr .ptr-win{fill:#d7e5ee}
+#ptr.ptr-ready .ptr-win,#ptr.ptr-refreshing .ptr-win{fill:#f6c453}
+#ptr .ptr-bar{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:99px;
+ background:var(--surface2);overflow:hidden}
+#ptr .ptr-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px}
+#ptr.ptr-refreshing .ptr-face{animation:ptr-bob .7s ease-in-out infinite alternate}
+@keyframes ptr-bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#ptr.ptr-anim{transition:none}
+ #ptr.ptr-refreshing .ptr-face{animation:none}}
+
 /* v3.6: opening splash (Certport-style, ~1.6s). Cold open only, tap to
    skip, cross-fades only after home has painted underneath. */
 html.splash-lock,html.splash-lock body{overflow:hidden}
@@ -363,6 +385,18 @@ html.splash-lock,html.splash-lock body{overflow:hidden}
   setTimeout(function(){leave(false);},hardCap);
 })();
 </script>
+
+<div id="ptr" aria-hidden="true">
+ <svg class="ptr-face" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <rect x="8" y="8" width="184" height="184" rx="28" fill="#fdf6e0" stroke="#e9d9ae" stroke-width="5"/>
+  <rect class="ptr-win" x="38" y="36" width="30" height="24" rx="5"/><rect class="ptr-win" x="85" y="36" width="30" height="24" rx="5"/><rect class="ptr-win" x="132" y="36" width="30" height="24" rx="5"/>
+  <rect class="ptr-win" x="38" y="74" width="30" height="24" rx="5"/><rect class="ptr-win" x="85" y="74" width="30" height="24" rx="5"/><rect class="ptr-win" x="132" y="74" width="30" height="24" rx="5"/>
+  <circle cx="68" cy="142" r="14" fill="#1c2733"/><circle cx="73" cy="137" r="4.5" fill="#fff"/>
+  <circle cx="132" cy="142" r="14" fill="#1c2733"/><circle cx="137" cy="137" r="4.5" fill="#fff"/>
+ </svg>
+ <span id="ptr-label">下拉更新</span>
+ <span class="ptr-bar"><i id="ptr-fill"></i></span>
+</div>
 <div id="bg"></div><div id="ink"></div>
 <main>
 <section class="view on" id="view-home"></section>
@@ -388,7 +422,7 @@ function photo(name){return PHOTOS[name]||null}
 $("#bg").style.backgroundImage="url("+(PHOTOS.HARBOUR||window.HARBOUR||"")+")";
 const money=n=>"HK$"+Number(n).toLocaleString();
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.6），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
+function footerHTML(){return `<footer class="foot">Houseport 資料截至 2026年12月27日，每日核對官方來源；GitHub 版係靜態快照（v3.7），唔會自動更新，申請前請以房委會／房協／政府官方公布為準。<br>背景：維多利亞港航拍（Wikimedia Commons）· 地圖 © OpenStreetMap contributors · 小夥伴 Art by Mameya Type</footer>`}
 function overlay(html){$("#overlay").innerHTML=`<div class="overlay"><div class="inner">${html}${footerHTML()}</div></div>`;window.scrollTo(0,0);calcAllMortgages()}
 function closeOverlay(){$("#overlay").innerHTML="";if(curTab==="private")initMap();if(curTab==="projects")initProjMap()}
 function closeOverlaySilent(){$("#overlay").innerHTML=""}
@@ -589,6 +623,7 @@ function renderHome(){
 }
 function updateLog(){overlay._rerun=updateLog;overlay(`${topbar()}<div class="detail">
  <p class="eyebrow">Houseport</p><h1>更新日誌</h1>
+ <p><b>2026年12月28日</b> — Houseport v3.7：下拉更新（喺頁頂向下拉，停半秒或者放手就重新載入，倒數用最新時間計；「我的」都有「更新資料」掣）。</p>
  <p><b>2026年12月27日</b> — Houseport v3.6：開場動畫（大廈小夥伴著燈、眨眼打招呼，撳一下跳過；「我的」最底可以關閉）。</p>
  <p><b>2026年12月27日</b> — Houseport v3.4：新 App icon（維多利亞港航拍），主畫面名稱 HouseportHK。</p>
  <p><b>2026年12月27日</b> — Houseport v3.0：版面同 Muse 版完全對齊（首頁次序、卡片、顏色、字體、底欄）；6 個分頁、7 個資助計劃、28 個私樓屋苑、7 個資助樓盤、35 個戶型；翱然用房協官方平面圖。</p>
@@ -1002,6 +1037,7 @@ function renderMe(){
    return `<label class="check"><input type="checkbox" ${checklist[k]?"checked":""} onchange="setCheck('${k}',this.checked)"> ${d}</label>`}).join("")}`).join("")}
  <div class="sec"><h2>按揭預算</h2><p>用你個人檔案嘅入息計下銀行借到幾多（可以改數字試）。</p></div>
  ${mortgageSection(4000000,"private")}
+ <button class="linkrow" onclick="refreshApp()"><span class="grow"><b>更新資料</b><p>即刻重新載入，倒數同資料用最新時間計。喺頁頂下拉停半秒都得。</p></span><span class="dim">↻</span></button>
  <button class="linkrow" onclick="updateLog()"><span class="grow"><b>資料更新</b><p>資料截至 2026年12月27日 · 更新日誌</p></span><span class="dim">›</span></button>
  <label class="switchrow"><span class="grow"><b>開場動畫 Opening animation</b>
  <span class="small dim" style="display:block;margin-top:2px">開 App 時大廈小夥伴同你打招呼，撳一下可以跳過。</span></span>
@@ -1259,10 +1295,124 @@ function stopPlay(){if(play.timer)clearInterval(play.timer);if(play.animTimer)cl
  if(play.raf)cancelAnimationFrame(play.raf);play.timer=null;play.animTimer=null}
 
 
+
+/* ===== v3.7 pull-to-refresh (Safari-style) =====
+   At the very top, pull down: indicator follows the finger. Past the
+   threshold, holding ~0.5s refreshes (bar fills); releasing past the
+   threshold also refreshes, whichever first. Pulling back up cancels.
+   Refresh = save tab+scroll, check for a new service worker, reload
+   (network-first navigation fetches the freshest app; countdown and
+   time-sensitive info recompute from now). Splash stays suppressed
+   via its session flag. Excluded: overlay/detail open, splash on,
+   map, play scene, horizontal rows (stories/chips/picker), form
+   fields, tab bar — those keep their own gestures. */
+let ptrRefreshing=false;
+function refreshApp(){
+ if(ptrRefreshing)return;ptrRefreshing=true;
+ const el=$("#ptr"),label=$("#ptr-label"),fill=$("#ptr-fill");
+ if(el){el.classList.add("ptr-anim","ptr-refreshing");el.classList.remove("ptr-ready");
+  el.style.transform="translate(-50%,0)";el.style.opacity="1"}
+ if(label)label.textContent="更新中…";
+ if(fill)fill.style.width="100%";
+ try{sessionStorage.setItem("houseport-ptr-restore",
+  JSON.stringify({tab:curTab,y:window.scrollY||0}))}catch(e){}
+ try{sessionStorage.setItem("houseport-splash-shown","1")}catch(e){}
+ const reload=()=>location.reload();
+ if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
+  let done=false;const goOnce=()=>{if(!done){done=true;reload()}};
+  navigator.serviceWorker.getRegistration()
+   .then(r=>r?r.update():null).then(goOnce).catch(goOnce);
+  setTimeout(goOnce,900); /* never hang on the update check */
+ }else setTimeout(reload,320);
+}
+(function pullToRefresh(){
+ const el=$("#ptr"),label=$("#ptr-label"),fill=$("#ptr-fill");
+ if(!el||!("ontouchstart" in window))return;
+ const THRESHOLD=80,HOLD_MS=500;
+ let startX=0,startY=0,dy=0,tracking=false,engaged=false,holdStart=0,raf=0;
+ function excluded(t){
+  if(document.querySelector("#overlay .overlay"))return true;
+  if(document.querySelector("#houseport-splash.splash-on"))return true;
+  if(!t||!t.closest)return true;
+  return !!t.closest("#scene,.leaflet-container,.stories,.chips,.picker,"+
+   "input,textarea,select,[contenteditable],.tabs,#houseport-splash");
+ }
+ function draw(){
+  const pull=Math.min(dy*0.72,92);
+  el.style.transform=`translate(-50%,${-84+pull}px)`;
+  el.style.opacity=String(Math.min(1,dy/36));
+  const ready=dy>=THRESHOLD;
+  el.classList.toggle("ptr-ready",ready);
+  if(label)label.textContent=ready?"放手更新（停半秒都得）":"下拉更新";
+  if(fill){
+   if(ready&&holdStart){
+    const p=Math.min(1,(performance.now()-holdStart)/HOLD_MS);
+    fill.style.width=(p*100)+"%";
+    if(p>=1){refreshApp();return}
+   }else fill.style.width=(Math.min(1,dy/THRESHOLD)*100)+"%";
+  }
+  if(engaged&&!ptrRefreshing)raf=requestAnimationFrame(draw);
+ }
+ function reset(animate){
+  tracking=false;engaged=false;dy=0;holdStart=0;
+  cancelAnimationFrame(raf);
+  if(ptrRefreshing)return;
+  el.classList.toggle("ptr-anim",!!animate);
+  el.classList.remove("ptr-ready");
+  el.style.transform="translate(-50%,-84px)";el.style.opacity="0";
+  if(fill)fill.style.width="0";
+ }
+ document.addEventListener("touchstart",e=>{
+  if(ptrRefreshing||e.touches.length!==1)return;
+  if((window.scrollY||0)>0||excluded(e.target))return;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+  dy=0;tracking=true;engaged=false;holdStart=0;
+  el.classList.remove("ptr-anim");
+ },{passive:true});
+ document.addEventListener("touchmove",e=>{
+  if(!tracking||ptrRefreshing||e.touches.length!==1)return;
+  const dx=e.touches[0].clientX-startX;
+  dy=e.touches[0].clientY-startY;
+  if(!engaged){
+   if(dy<12)return;                 /* not a pull yet */
+   if(Math.abs(dx)>dy*0.9){tracking=false;return} /* sideways: stories/map */
+   if((window.scrollY||0)>0){tracking=false;return}
+   engaged=true;raf=requestAnimationFrame(draw);
+  }
+  if(dy<=0){reset(true);return}      /* pulled back up: cancel */
+  e.preventDefault();                /* own the gesture, stop native PTR/scroll */
+  if(dy>=THRESHOLD){if(!holdStart)holdStart=performance.now()}
+  else if(dy<THRESHOLD-14)holdStart=0; /* hysteresis before hold resets */
+ },{passive:false});
+ function end(){
+  if(!tracking)return;
+  const shouldRefresh=engaged&&dy>=THRESHOLD&&!ptrRefreshing;
+  if(engaged&&dy>10){ /* swallow the click the pull would otherwise fire */
+   const swallow=ev=>{ev.stopPropagation();ev.preventDefault()};
+   document.addEventListener("click",swallow,{capture:true,once:true});
+   setTimeout(()=>document.removeEventListener("click",swallow,{capture:true}),350);
+  }
+  tracking=false;engaged=false;cancelAnimationFrame(raf);
+  if(shouldRefresh)refreshApp();else reset(true);
+ }
+ document.addEventListener("touchend",end,{passive:true});
+ document.addEventListener("touchcancel",()=>reset(true),{passive:true});
+})();
+
 /* ===== init ===== */
 function renderAll(){renderHome();renderSchemes();renderPrivate();renderProjects();renderMe();renderTabs();
  if(curTab==="play"){renderPlay();startPlayTimers()}}
 renderAll();
+/* v3.7: after a pull-to-refresh reload, return to the same tab/scroll. */
+(function restoreAfterRefresh(){
+ let saved=null;
+ try{saved=JSON.parse(sessionStorage.getItem("houseport-ptr-restore")||"null");
+  sessionStorage.removeItem("houseport-ptr-restore")}catch(e){}
+ if(!saved||!TABS.some(t=>t[0]===saved.tab))return;
+ if(saved.tab!=="home")go(saved.tab);
+ const y=+saved.y||0;
+ if(y>0)requestAnimationFrame(()=>setTimeout(()=>window.scrollTo(0,y),60));
+})();
 /* v3.6: tell splash home has rendered; wait two frames so it has painted,
    short font grace so text does not swap mid-fade. Hard cap in splash
    script still removes it if anything stalls. */
